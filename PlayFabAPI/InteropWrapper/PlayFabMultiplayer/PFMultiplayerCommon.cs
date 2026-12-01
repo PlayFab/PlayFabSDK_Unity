@@ -31,6 +31,11 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
     public partial class PFMultiplayer
     {
+        private static readonly object initializeLock = new object();
+#if MICROSOFT_GDK_SUPPORT && (UNITY_GAMECORE_XBOXSERIES || UNITY_GAMECORE_XBOXONE) && !UNITY_EDITOR
+        private static MultiplayerWorkQueue multiplayerWorkQueue;
+#endif
+
         public const uint PFLobbyMaxMemberCountLowerLimit = Interop.Multiplayer.Methods.PFLobbyMaxMemberCountLowerLimit;
         public const uint PFLobbyMaxMemberCountUpperLimit = Interop.Multiplayer.Methods.PFLobbyMaxMemberCountUpperLimit;
         public const uint PFLobbyMaxSearchPropertyCount = Interop.Multiplayer.Methods.PFLobbyMaxSearchPropertyCount;
@@ -58,6 +63,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
             string titleId,
             out PFMultiplayerHandle handle)
         {
+            lock (initializeLock)
             using (var disposableCollection = new DisposableCollection())
             {
                 unsafe
@@ -68,30 +74,62 @@ namespace PlayFab.InteropWrapper.Multiplayer
                     // Allocate unmanaged memory for the struct
                     IntPtr structPtr = Marshal.AllocHGlobal(sizeof(MultiplayerInitializationConfiguration));
 
-                    MultiplayerInitializationConfiguration initConfig;
-                    initConfig.titleId = titlePtr.Pointer;
-                    initConfig.multiplayerTaskQueue = AsyncHelpers.DefaultQueue.handle.intPtr;
-
-                    // Copy the managed struct to unmanaged memory
-                    Marshal.StructureToPtr(initConfig, structPtr, false);
-
-                    // Cast the IntPtr to a struct pointer
-                    MultiplayerInitializationConfiguration* pConfig = (MultiplayerInitializationConfiguration*)structPtr;
-
-                    int err = Methods.PFMultiplayerInitialize(
-                        pConfig,
-                        &interopUserHandle);
-
-                    const int XBOX_E_MULTIPLAYER_API_ALREADY_INITIALIZED = unchecked((int)0x89236401);
-                    if (err == XBOX_E_MULTIPLAYER_API_ALREADY_INITIALIZED)
+                    try
                     {
-                        Methods.PFMultiplayerUninitialize(null);
-                        err = Methods.PFMultiplayerInitialize(
+                        MultiplayerInitializationConfiguration initConfig;
+                        initConfig.titleId = titlePtr.Pointer;
+                        initConfig.multiplayerTaskQueue = AsyncHelpers.DefaultQueue.handle.intPtr;
+#if MICROSOFT_GDK_SUPPORT && (UNITY_GAMECORE_XBOXSERIES || UNITY_GAMECORE_XBOXONE) && !UNITY_EDITOR
+                        // A retained queue means the last teardown did not finish. Never start a second dispatcher.
+                        const int E_UNEXPECTED = unchecked((int)0x8000FFFF);
+                        if (multiplayerWorkQueue != null)
+                        {
+                            handle = null;
+                            return E_UNEXPECTED;
+                        }
+
+                        int created = MultiplayerWorkQueue.Create(out multiplayerWorkQueue);
+                        if (created < 0)
+                        {
+                            handle = null;
+                            return created;
+                        }
+
+                        initConfig.multiplayerTaskQueue = multiplayerWorkQueue.Handle;
+#endif
+
+                        // Copy the managed struct to unmanaged memory
+                        Marshal.StructureToPtr(initConfig, structPtr, false);
+
+                        // Cast the IntPtr to a struct pointer
+                        MultiplayerInitializationConfiguration* pConfig = (MultiplayerInitializationConfiguration*)structPtr;
+
+                        int err = Methods.PFMultiplayerInitialize(
                             pConfig,
                             &interopUserHandle);
-                    }
 
-                    return PFMultiplayerHandle.WrapAndReturnError(err, interopUserHandle, out handle);
+                        const int XBOX_E_MULTIPLAYER_API_ALREADY_INITIALIZED = unchecked((int)0x89236401);
+                        if (err == XBOX_E_MULTIPLAYER_API_ALREADY_INITIALIZED)
+                        {
+                            Methods.PFMultiplayerUninitialize(null);
+                            err = Methods.PFMultiplayerInitialize(
+                                pConfig,
+                                &interopUserHandle);
+                        }
+
+#if MICROSOFT_GDK_SUPPORT && (UNITY_GAMECORE_XBOXSERIES || UNITY_GAMECORE_XBOXONE) && !UNITY_EDITOR
+                        if (err < 0 && multiplayerWorkQueue != null)
+                        {
+                            multiplayerWorkQueue.StopAfterLibraryReturned();
+                            multiplayerWorkQueue = null;
+                        }
+#endif
+                        return PFMultiplayerHandle.WrapAndReturnError(err, interopUserHandle, out handle);
+                    }
+                    finally
+                    {
+                        Marshal.FreeHGlobal(structPtr);
+                    }
                 }
             }
         }
@@ -99,11 +137,88 @@ namespace PlayFab.InteropWrapper.Multiplayer
         public static int PFMultiplayerUninitialize(
             PFMultiplayerHandle handle)
         {
-            unsafe
+            lock (initializeLock)
             {
-                return Methods.PFMultiplayerUninitialize(handle.InteropHandle);
+                unsafe
+                {
+                    int result = Methods.PFMultiplayerUninitialize(handle.InteropHandle);
+#if MICROSOFT_GDK_SUPPORT && (UNITY_GAMECORE_XBOXSERIES || UNITY_GAMECORE_XBOXONE) && !UNITY_EDITOR
+                    // The library releases its state when this call returns, even when it returns a failure.
+                    if (multiplayerWorkQueue != null)
+                    {
+                        multiplayerWorkQueue.StopAfterLibraryReturned();
+                        multiplayerWorkQueue = null;
+                    }
+#endif
+                    return result;
+                }
             }
         }
+
+#if MICROSOFT_GDK_SUPPORT && (UNITY_GAMECORE_XBOXSERIES || UNITY_GAMECORE_XBOXONE) && !UNITY_EDITOR
+        // The library's lobby and PubSub work runs on this queue's Work port, dispatched by one owned thread.
+        // Completions use the thread pool.
+        internal sealed class MultiplayerWorkQueue
+        {
+            private const uint DispatchTimeoutMs = 100;
+            private readonly Interop.XTaskQueueHandle queue;
+            private readonly System.Threading.Thread dispatcher;
+            private int stopped;
+
+            private MultiplayerWorkQueue(Interop.XTaskQueueHandle queue)
+            {
+                this.queue = queue;
+                dispatcher = new System.Threading.Thread(Dispatch) { IsBackground = true };
+            }
+
+            internal IntPtr Handle => queue.intPtr;
+
+            internal static int Create(out MultiplayerWorkQueue owner)
+            {
+                owner = null;
+                int result = Interop.Methods.XTaskQueueCreate(
+                    Interop.XTaskQueueDispatchMode.Manual,
+                    Interop.XTaskQueueDispatchMode.ThreadPool,
+                    out var queue);
+                if (result < 0)
+                {
+                    return result;
+                }
+
+                try
+                {
+                    owner = new MultiplayerWorkQueue(queue);
+                    owner.dispatcher.Start();
+                    return result;
+                }
+                catch
+                {
+                    Interop.Methods.XTaskQueueCloseHandle(queue);
+                    owner = null;
+                    throw;
+                }
+            }
+
+            private void Dispatch()
+            {
+                while (System.Threading.Volatile.Read(ref stopped) == 0)
+                {
+                    Interop.Methods.XTaskQueueDispatch(queue, Interop.XTaskQueuePort.Work, DispatchTimeoutMs);
+                }
+            }
+
+            // Call only after the library has returned from initialize or uninitialize.
+            // Work dispatch continues until termination completes.
+            internal void StopAfterLibraryReturned()
+            {
+                int result = Interop.Methods.XTaskQueueTerminate(queue, 1, IntPtr.Zero, IntPtr.Zero);
+                Marshal.ThrowExceptionForHR(result);
+                System.Threading.Volatile.Write(ref stopped, 1);
+                dispatcher.Join();
+                Interop.Methods.XTaskQueueCloseHandle(queue);
+            }
+        }
+#endif
 
         public static int PFMultiplayerSetThreadAffinityMask(
             PFMultiplayerThreadId threadId,

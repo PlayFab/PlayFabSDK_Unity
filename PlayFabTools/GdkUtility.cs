@@ -380,6 +380,14 @@ namespace PlayFab.Tools
         
         private static void CopyGdkBinaries(string gdkPath, bool overwrite = false)
         {
+            CopyGdkPcBinaries(gdkPath, overwrite);
+#if MICROSOFT_GDK_SUPPORT && (UNITY_GAMECORE_XBOXSERIES || UNITY_GAMECORE_XBOXONE)
+            CopyGdkConsoleBinaries();
+#endif
+        }
+
+        private static void CopyGdkPcBinaries(string gdkPath, bool overwrite)
+        {
             // Try the GrdkInstallPath/GRDK/GameKit/Redist/x64 path first
             string binPath = Path.Combine(gdkPath, "windows", "bin", "x64");
 
@@ -417,6 +425,116 @@ namespace PlayFab.Tools
                 }
             }
         }
+
+#if MICROSOFT_GDK_SUPPORT && (UNITY_GAMECORE_XBOXSERIES || UNITY_GAMECORE_XBOXONE)
+        private static void CopyGdkConsoleBinaries()
+        {
+            string gdkPath = GetConsoleGdkPath();
+            if (string.IsNullOrEmpty(gdkPath))
+            {
+                return;
+            }
+
+            string binPath = Path.Combine(gdkPath, "xbox", "bin", "x64");
+            Directory.CreateDirectory(GdkConstants.TargetGdkConsolePluginPath);
+
+            foreach (var binaryName in GdkConstants.RequiredGdkConsoleBinaries)
+            {
+                string sourcePath = Path.Combine(binPath, binaryName);
+                string destPath = Path.Combine(GdkConstants.TargetGdkConsolePluginPath, binaryName);
+                if (!File.Exists(sourcePath))
+                {
+                    Debug.LogError($"[PlayFab.Tools.GdkUtility] Required console binary not found: {sourcePath}");
+                    continue;
+                }
+
+                try
+                {
+                    if (IsCurrentConsoleCopy(sourcePath, destPath))
+                    {
+                        continue;
+                    }
+
+                    WriteConsoleBinaryMeta(destPath + ".meta");
+                    File.Copy(sourcePath, destPath, true);
+                    File.SetLastWriteTimeUtc(destPath, File.GetLastWriteTimeUtc(sourcePath));
+                }
+                catch (IOException ex)
+                {
+                    Debug.LogError($"[PlayFab.Tools.GdkUtility] Could not copy console binary {binaryName}: {ex.Message}");
+                }
+                catch (UnauthorizedAccessException ex)
+                {
+                    Debug.LogError($"[PlayFab.Tools.GdkUtility] Access denied while copying console binary {binaryName}: {ex.Message}");
+                }
+            }
+        }
+
+        private static void WriteConsoleBinaryMeta(string metaPath)
+        {
+            FileStream stream;
+            try
+            {
+                stream = new FileStream(metaPath, FileMode.CreateNew, FileAccess.Write);
+            }
+            catch (IOException ex) when ((ex.HResult & 0xffff) == 80 || (ex.HResult & 0xffff) == 183)
+            {
+                return;
+            }
+
+            using (stream)
+            using (var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false)))
+            {
+                writer.Write("fileFormatVersion: 2\nguid: " + Guid.NewGuid().ToString("N") + "\nPluginImporter:\n  externalObjects: {}\n" +
+                    "  serializedVersion: 3\n  iconMap: {}\n  executionOrder: {}\n  defineConstraints: []\n  isPreloaded: 0\n" +
+                    "  isOverridable: 0\n  isExplicitlyReferenced: 0\n  validateReferences: 1\n  platformData:\n" +
+                    "    Any:\n      enabled: 0\n      settings: {}\n    Editor:\n      enabled: 0\n      settings: {}\n" +
+                    "    GameCoreScarlett:\n      enabled: 1\n      settings: {}\n    GameCoreXboxOne:\n      enabled: 1\n      settings: {}\n" +
+                    "  userData:\n  assetBundleName:\n  assetBundleVariant:\n");
+            }
+        }
+
+        private static bool IsCurrentConsoleCopy(string sourcePath, string destPath)
+        {
+            var source = new FileInfo(sourcePath);
+            var copy = new FileInfo(destPath);
+            return copy.Exists && copy.Length == source.Length && copy.LastWriteTimeUtc == source.LastWriteTimeUtc;
+        }
+
+        private static string GetConsoleGdkPath()
+        {
+            int edition;
+            try
+            {
+                var utils = Type.GetType("UnityEditor.GameCore.GameCoreUtils, UnityEditor.GameCoreCommon.Extensions");
+                var method = utils?.GetMethod("GetRequiredGdkEdition", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                if (method == null ||
+                    !(method.Invoke(null, new object[] { EditorUserBuildSettings.activeBuildTarget }) is int requiredEdition))
+                {
+                    Debug.LogError("[PlayFab.Tools.GdkUtility] Could not read the GDK edition required by the active console module.");
+                    return null;
+                }
+
+                edition = requiredEdition;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[PlayFab.Tools.GdkUtility] Could not read the GDK edition required by the active console module: {(ex.InnerException ?? ex).Message}");
+                return null;
+            }
+
+            foreach (var gdk in GdkEnumerator.DiscoveredGdks)
+            {
+                if (gdk.Edition == edition)
+                {
+                    return Path.Combine(gdk.Path, gdk.Edition.ToString());
+                }
+            }
+
+            Debug.LogError($"[PlayFab.Tools.GdkUtility] The console module requires GDK edition {edition}, which is not installed.");
+            return null;
+        }
+#endif
     }
 }
 #endif

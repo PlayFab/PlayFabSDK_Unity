@@ -58,7 +58,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
         {
             uint stateChangeCount = 0;
 
-            collection.StateChanges = ObjPool.Retrieve<List<PFLobbyStateChange>>();
+            collection.StateChanges = ObjPool.RetrieveList<PFLobbyStateChange>();
             unsafe
             {
                 PlayFab.Interop.Multiplayer.PFLobbyStateChange** rawStateChanges = null;
@@ -73,13 +73,27 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
                 if (LobbyError.SUCCEEDED(err) && stateChangeCount > 0)
                 {
-                    for (int i = 0; i < stateChangeCount; i++)
+                    try
                     {
-                        PFLobbyStateChange stateChangeObj = PFLobbyStateChange.CreateFromPtr(rawStateChanges[i]);
-                        if (stateChangeObj.GetType() != typeof(PFLobbyStateChange))
+                        for (int i = 0; i < stateChangeCount; i++)
                         {
-                            collection.StateChanges.Add(stateChangeObj);
+                            PFLobbyStateChange stateChangeObj = PFLobbyStateChange.CreateFromPtr(rawStateChanges[i]);
+                            if (stateChangeObj.GetType() != typeof(PFLobbyStateChange))
+                            {
+                                collection.StateChanges.Add(stateChangeObj);
+                            }
                         }
+                    }
+                    catch
+                    {
+                        collection.StateChanges.Clear();
+                        ObjPool.Return(collection.StateChanges);
+                        collection.StateChanges = null;
+                        Methods.PFMultiplayerFinishProcessingLobbyStateChanges(
+                            handle.InteropHandle,
+                            stateChangeCount,
+                            rawStateChanges);
+                        throw;
                     }
                 }
 
@@ -176,7 +190,6 @@ namespace PlayFab.InteropWrapper.Multiplayer
                     }
 
                     Interop.PFEntityKey* interopEntityKey = stackalloc Interop.PFEntityKey[1];
-                    interopEntityKey = null;
                     InteropWrapper.DisposableBuffer disposableBuffer = new InteropWrapper.DisposableBuffer();
                     PFEntityKey.ToInterop(targetMember, interopEntityKey, disposableBuffer);
                     dc.Add(disposableBuffer);
@@ -377,7 +390,6 @@ namespace PlayFab.InteropWrapper.Multiplayer
                     Interop.Multiplayer.PFLobbyInviteListenerStatus interopStatus;
                     
                     Interop.PFEntityKey* interopEntityKey = stackalloc Interop.PFEntityKey[1];
-                    interopEntityKey = null;
                     InteropWrapper.DisposableBuffer disposableBuffer = new InteropWrapper.DisposableBuffer();
                     PFEntityKey.ToInterop(listeningEntity, interopEntityKey, disposableBuffer);
                     dc.Add(disposableBuffer);

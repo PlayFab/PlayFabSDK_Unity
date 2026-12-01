@@ -566,7 +566,7 @@ namespace PlayFab.Multiplayer
             InteropWrapper.Multiplayer.PFLobbyJoinConfiguration configuration = new InteropWrapper.Multiplayer.PFLobbyJoinConfiguration();
             if (memberKeyValuePairs != null)
             {
-                configuration.MemberProperties = (Dictionary<string, string>)memberKeyValuePairs;
+                configuration.MemberProperties = memberKeyValuePairs;
             }
 
             if (Succeeded(InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerJoinLobby(
@@ -1042,7 +1042,7 @@ namespace PlayFab.Multiplayer
                 Dictionary<string, object> payload = new()
                 {
                     { "OSName", SystemInfo.operatingSystem },
-                    { "DeviceMake", SystemInfo.deviceName },
+                    { "DeviceMake", "redacted" },
                     { "DeviceModel", SystemInfo.deviceModel },
                     { "Platform", Application.platform },
                     { "AppName", Application.productName },
@@ -1180,9 +1180,10 @@ namespace PlayFab.Multiplayer
 
             LogInfo("PlayFabMultiplayer.Uninitialize");
             initStatus = PFMultiplayerInitStatus.CleanupStarted;
-            Succeeded(InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerUninitialize(multiplayerHandle));
+            int result = InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerUninitialize(multiplayerHandle);
             multiplayerHandle = null;
             initStatus = PFMultiplayerInitStatus.Uninitialized;
+            Succeeded(result);
         }
 
         /// <summary>
@@ -1207,13 +1208,23 @@ namespace PlayFab.Multiplayer
                 return;
             }
 
-            if (Succeeded(InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerStartProcessingLobbyStateChanges(
+            if (!Succeeded(InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerStartProcessingLobbyStateChanges(
                 multiplayerHandle,
                 out lobbyStateChanges)))
             {
+                return;
+            }
+
+            try
+            {
                 foreach (InteropWrapper.Multiplayer.PFLobbyStateChange stateChange in lobbyStateChanges.StateChanges)
                 {
-                    LogInfo("Lobby State change: " + stateChange.StateChangeType.ToString());
+                    // GC allocation fix: this runs for every state change. Check the level before building
+                    // the text, so no string and no boxed enum are made at the default level (Minimal).
+                    if (IsInfoLogEnabled())
+                    {
+                        LogInfo("Lobby State change: " + stateChange.StateChangeType.ToString());
+                    }
                     switch (stateChange.StateChangeType)
                     {
                         case InteropWrapper.Multiplayer.PFLobbyStateChangeType.CreateAndJoinLobbyCompleted:
@@ -1389,7 +1400,9 @@ namespace PlayFab.Multiplayer
                             }
                     }
                 }
-
+            }
+            finally
+            {
                 Succeeded(InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerFinishProcessingLobbyStateChanges(
                     multiplayerHandle,
                     lobbyStateChanges));
@@ -1418,13 +1431,23 @@ namespace PlayFab.Multiplayer
                 return;
             }
 
-            if (Succeeded(InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerStartProcessingMatchmakingStateChanges(
+            if (!Succeeded(InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerStartProcessingMatchmakingStateChanges(
                 multiplayerHandle,
                 out matchmakingStateChanges)))
             {
+                return;
+            }
+
+            try
+            {
                 foreach (InteropWrapper.Multiplayer.PFMatchmakingStateChange stateChange in matchmakingStateChanges.StateChanges)
                 {
-                    LogInfo("Matchmaking State change: " + stateChange.StateChangeType.ToString());
+                    // GC allocation fix: this runs for every state change. Check the level before building
+                    // the text, so no string and no boxed enum are made at the default level (Minimal).
+                    if (IsInfoLogEnabled())
+                    {
+                        LogInfo("Matchmaking State change: " + stateChange.StateChangeType.ToString());
+                    }
                     switch (stateChange.StateChangeType)
                     {
                         case InteropWrapper.Multiplayer.PFMatchmakingStateChangeType.TicketStatusChanged:
@@ -1455,7 +1478,9 @@ namespace PlayFab.Multiplayer
                             }
                     }
                 }
-
+            }
+            finally
+            {
                 Succeeded(InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerFinishProcessingMatchmakingStateChanges(
                     multiplayerHandle,
                     matchmakingStateChanges));
@@ -1939,9 +1964,14 @@ namespace PlayFab.Multiplayer
 #endif
         }
 
+        internal static bool IsInfoLogEnabled()
+        {
+            return logLevel >= LogLevelType.Verbose;
+        }
+
         internal static void LogInfo(string infoMessage)
         {
-            if (logLevel < LogLevelType.Verbose)
+            if (!IsInfoLogEnabled())
             {
                 return;
             }

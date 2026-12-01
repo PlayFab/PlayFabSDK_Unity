@@ -34,7 +34,9 @@ namespace PlayFab.InteropWrapper.Multiplayer
         {
             this.LobbyId = Converters.PtrToStringUTF8((IntPtr)interopStruct->lobbyId);
             this.ConnectionString = Converters.PtrToStringUTF8((IntPtr)interopStruct->connectionString);
-            this.OwnerEntity = new PFEntityKey(*interopStruct->ownerEntity);
+            this.OwnerEntity = interopStruct->ownerEntity == null
+                ? default
+                : new PFEntityKey(*interopStruct->ownerEntity);
             this.MaxMemberCount = interopStruct->maxMemberCount;
             this.CurrentMemberCount = interopStruct->currentMemberCount;
 

@@ -12,13 +12,12 @@ namespace PartyCSharpSDK
         {
             this.StateChangeType = StateChangeType;
             this.StateChangeId = StateChangeId;
-            this.useObjectPool = false;
         }
 
         internal static PARTY_STATE_CHANGE CreateFromPtr(IntPtr stateChangePtr)
         {
             PARTY_STATE_CHANGE result = null;
-            PARTY_STATE_CHANGE_UNION stateChangeUnion = (PARTY_STATE_CHANGE_UNION)Marshal.PtrToStructure(stateChangePtr, typeof(PARTY_STATE_CHANGE_UNION));
+            PARTY_STATE_CHANGE_UNION stateChangeUnion = ReadUnion(stateChangePtr);
             switch (stateChangeUnion.stateChange.stateChangeType)
             {
                 case PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_REGIONS_CHANGED:
@@ -82,7 +81,7 @@ namespace PartyCSharpSDK
                     result = new PARTY_NETWORK_DESTROYED_STATE_CHANGE(stateChangeUnion, stateChangePtr);
                     break;
                 case PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_ENDPOINT_MESSAGE_RECEIVED:
-                    result = SDK.objectPool.Retrieve<PARTY_ENDPOINT_MESSAGE_RECEIVED_STATE_CHANGE>(stateChangeUnion, stateChangePtr);
+                    result = new PARTY_ENDPOINT_MESSAGE_RECEIVED_STATE_CHANGE(stateChangeUnion, stateChangePtr);
                     break;
                 case PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_CREATE_INVITATION_COMPLETED:
                     result = new PARTY_CREATE_INVITATION_COMPLETED_STATE_CHANGE(stateChangeUnion, stateChangePtr);
@@ -160,7 +159,7 @@ namespace PartyCSharpSDK
                     result = new PARTY_SET_TRANSCRIPTION_OPTIONS_COMPLETED_STATE_CHANGE(stateChangeUnion, stateChangePtr);
                     break;
                 case PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_VOICE_CHAT_TRANSCRIPTION_RECEIVED:
-                    result = SDK.objectPool.Retrieve<PARTY_VOICE_CHAT_TRANSCRIPTION_RECEIVED_STATE_CHANGE>(stateChangeUnion, stateChangePtr);
+                    result = new PARTY_VOICE_CHAT_TRANSCRIPTION_RECEIVED_STATE_CHANGE(stateChangeUnion, stateChangePtr);
                     break;
                 case PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_SYNTHESIZE_TEXT_TO_SPEECH_COMPLETED:
                     result = new PARTY_SYNTHESIZE_TEXT_TO_SPEECH_COMPLETED_STATE_CHANGE(stateChangeUnion, stateChangePtr);
@@ -176,7 +175,11 @@ namespace PartyCSharpSDK
                 case PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_DATA_BUFFERS_RETURNED:
                 default:
                     Debug.Write(String.Format("Unhandle type {0}\n", stateChangeUnion.stateChange.stateChangeType));
-                    Debugger.Break();
+                    if (Debugger.IsAttached)
+                    {
+                        Debugger.Break();
+                    }
+
                     result = new PARTY_STATE_CHANGE(stateChangeUnion.stateChange.stateChangeType, stateChangePtr);
                     break;
             }
@@ -184,17 +187,91 @@ namespace PartyCSharpSDK
             return result;
         }
 
+        private static readonly Dictionary<PARTY_STATE_CHANGE_TYPE, Int32> eventByteCounts = new Dictionary<PARTY_STATE_CHANGE_TYPE, Int32>
+        {
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_REGIONS_CHANGED, Marshal.SizeOf(typeof(Interop.PARTY_REGIONS_CHANGED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_DESTROY_LOCAL_USER_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_DESTROY_LOCAL_USER_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_CREATE_NEW_NETWORK_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_CREATE_NEW_NETWORK_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_CONNECT_TO_NETWORK_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_CONNECT_TO_NETWORK_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_AUTHENTICATE_LOCAL_USER_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_AUTHENTICATE_LOCAL_USER_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_NETWORK_CONFIGURATION_MADE_AVAILABLE, Marshal.SizeOf(typeof(Interop.PARTY_NETWORK_CONFIGURATION_MADE_AVAILABLE_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_NETWORK_DESCRIPTOR_CHANGED, Marshal.SizeOf(typeof(Interop.PARTY_NETWORK_DESCRIPTOR_CHANGED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_LOCAL_USER_REMOVED, Marshal.SizeOf(typeof(Interop.PARTY_LOCAL_USER_REMOVED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_REMOVE_LOCAL_USER_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_REMOVE_LOCAL_USER_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_LOCAL_USER_KICKED, Marshal.SizeOf(typeof(Interop.PARTY_LOCAL_USER_KICKED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_CREATE_ENDPOINT_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_CREATE_ENDPOINT_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_DESTROY_ENDPOINT_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_DESTROY_ENDPOINT_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_ENDPOINT_CREATED, Marshal.SizeOf(typeof(Interop.PARTY_ENDPOINT_CREATED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_ENDPOINT_DESTROYED, Marshal.SizeOf(typeof(Interop.PARTY_ENDPOINT_DESTROYED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_REMOTE_DEVICE_CREATED, Marshal.SizeOf(typeof(Interop.PARTY_REMOTE_DEVICE_CREATED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_REMOTE_DEVICE_DESTROYED, Marshal.SizeOf(typeof(Interop.PARTY_REMOTE_DEVICE_DESTROYED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_REMOTE_DEVICE_JOINED_NETWORK, Marshal.SizeOf(typeof(Interop.PARTY_REMOTE_DEVICE_JOINED_NETWORK_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_REMOTE_DEVICE_LEFT_NETWORK, Marshal.SizeOf(typeof(Interop.PARTY_REMOTE_DEVICE_LEFT_NETWORK_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_LEAVE_NETWORK_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_LEAVE_NETWORK_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_NETWORK_DESTROYED, Marshal.SizeOf(typeof(Interop.PARTY_NETWORK_DESTROYED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_ENDPOINT_MESSAGE_RECEIVED, Marshal.SizeOf(typeof(Interop.PARTY_ENDPOINT_MESSAGE_RECEIVED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_CREATE_INVITATION_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_CREATE_INVITATION_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_REVOKE_INVITATION_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_REVOKE_INVITATION_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_INVITATION_CREATED, Marshal.SizeOf(typeof(Interop.PARTY_INVITATION_CREATED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_INVITATION_DESTROYED, Marshal.SizeOf(typeof(Interop.PARTY_INVITATION_DESTROYED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_KICK_DEVICE_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_KICK_DEVICE_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_KICK_USER_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_KICK_USER_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_CREATE_CHAT_CONTROL_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_CREATE_CHAT_CONTROL_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_DESTROY_CHAT_CONTROL_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_DESTROY_CHAT_CONTROL_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_CHAT_CONTROL_CREATED, Marshal.SizeOf(typeof(Interop.PARTY_CHAT_CONTROL_CREATED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_CHAT_CONTROL_DESTROYED, Marshal.SizeOf(typeof(Interop.PARTY_CHAT_CONTROL_DESTROYED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_CHAT_CONTROL_JOINED_NETWORK, Marshal.SizeOf(typeof(Interop.PARTY_CHAT_CONTROL_JOINED_NETWORK_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_CHAT_CONTROL_LEFT_NETWORK, Marshal.SizeOf(typeof(Interop.PARTY_CHAT_CONTROL_LEFT_NETWORK_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_CONNECT_CHAT_CONTROL_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_CONNECT_CHAT_CONTROL_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_DISCONNECT_CHAT_CONTROL_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_DISCONNECT_CHAT_CONTROL_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_SET_CHAT_AUDIO_INPUT_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_SET_CHAT_AUDIO_INPUT_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_SET_CHAT_AUDIO_OUTPUT_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_SET_CHAT_AUDIO_OUTPUT_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_LOCAL_CHAT_AUDIO_INPUT_CHANGED, Marshal.SizeOf(typeof(Interop.PARTY_LOCAL_CHAT_AUDIO_INPUT_CHANGED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_LOCAL_CHAT_AUDIO_OUTPUT_CHANGED, Marshal.SizeOf(typeof(Interop.PARTY_LOCAL_CHAT_AUDIO_OUTPUT_CHANGED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_POPULATE_AVAILABLE_TEXT_TO_SPEECH_PROFILES_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_POPULATE_AVAILABLE_TEXT_TO_SPEECH_PROFILES_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_SET_LANGUAGE_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_SET_LANGUAGE_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_CHAT_TEXT_RECEIVED, Marshal.SizeOf(typeof(Interop.PARTY_CHAT_TEXT_RECEIVED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_SET_CHAT_AUDIO_ENCODER_BITRATE_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_SET_CHAT_AUDIO_ENCODER_BITRATE_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_SET_TEXT_CHAT_OPTIONS_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_SET_TEXT_CHAT_OPTIONS_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_SET_TEXT_TO_SPEECH_PROFILE_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_SET_TEXT_TO_SPEECH_PROFILE_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_SET_TRANSCRIPTION_OPTIONS_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_SET_TRANSCRIPTION_OPTIONS_COMPLETED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_VOICE_CHAT_TRANSCRIPTION_RECEIVED, Marshal.SizeOf(typeof(Interop.PARTY_VOICE_CHAT_TRANSCRIPTION_RECEIVED_STATE_CHANGE)) },
+            { PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_SYNTHESIZE_TEXT_TO_SPEECH_COMPLETED, Marshal.SizeOf(typeof(Interop.PARTY_SYNTHESIZE_TEXT_TO_SPEECH_COMPLETED_STATE_CHANGE)) },
+        };
+
+        private static readonly Int32 typeByteCount = Marshal.SizeOf(typeof(Interop.PARTY_STATE_CHANGE));
+        private static readonly Int32 unionByteCount = Marshal.SizeOf(typeof(PARTY_STATE_CHANGE_UNION));
+
+        internal static Int32 EventByteCount(PARTY_STATE_CHANGE_TYPE stateChangeType)
+        {
+            Int32 byteCount;
+            return eventByteCounts.TryGetValue(stateChangeType, out byteCount) ? byteCount : typeByteCount;
+        }
+
+        private static unsafe PARTY_STATE_CHANGE_UNION ReadUnion(IntPtr stateChangePtr)
+        {
+            if (stateChangePtr == IntPtr.Zero)
+            {
+                throw new ArgumentNullException(nameof(stateChangePtr));
+            }
+
+            Int32 byteCount = EventByteCount((PARTY_STATE_CHANGE_TYPE)Marshal.ReadInt32(stateChangePtr));
+            Byte* union = stackalloc Byte[unionByteCount];
+            Buffer.MemoryCopy(stateChangePtr.ToPointer(), union, unionByteCount, byteCount);
+            for (Int32 index = byteCount; index < unionByteCount; index++)
+            {
+                union[index] = 0;
+            }
+
+            return (PARTY_STATE_CHANGE_UNION)Marshal.PtrToStructure(new IntPtr(union), typeof(PARTY_STATE_CHANGE_UNION));
+        }
+
         internal virtual void Cleanup()
         {
-            if (useObjectPool)
-            {
-                SDK.objectPool.Return(this);
-            }
         }
 
         public PARTY_STATE_CHANGE_TYPE StateChangeType { get; }
         internal IntPtr StateChangeId { get; }
-        protected bool useObjectPool;
     }
 
     public class PARTY_CREATE_NEW_NETWORK_COMPLETED_STATE_CHANGE : PARTY_STATE_CHANGE
@@ -548,13 +625,13 @@ namespace PartyCSharpSDK
             ) : base(stateChange.stateChange.stateChangeType, StateChangeId)
         {
             Interop.PARTY_ENDPOINT_MESSAGE_RECEIVED_STATE_CHANGE stateChangeConverted = stateChange.endpointMessageReceived;
-            // This can be a high frequency state change, using object pool to improve performance.
-            this.useObjectPool = true;
-            this.network = SDK.objectPool.Retrieve<PARTY_NETWORK_HANDLE>(stateChangeConverted.network);
-            this.senderEndpoint = SDK.objectPool.Retrieve<PARTY_ENDPOINT_HANDLE>(stateChangeConverted.senderEndpoint);
+            // This can be a high frequency state change, so its list is pooled.
+            this.network = new PARTY_NETWORK_HANDLE(stateChangeConverted.network);
+            this.senderEndpoint = new PARTY_ENDPOINT_HANDLE(stateChangeConverted.senderEndpoint);
             this.receiverEndpoints = Converters.PtrToClassListFromPool<PARTY_ENDPOINT_HANDLE, Interop.PARTY_ENDPOINT_HANDLE>(
                 stateChangeConverted.receiverEndpoints,
                 stateChangeConverted.receiverEndpointCount,
+                (x) => new PARTY_ENDPOINT_HANDLE(x),
                 SDK.objectPool);
             this.options = stateChangeConverted.options;
             this.messageSize = stateChangeConverted.messageSize;
@@ -563,12 +640,6 @@ namespace PartyCSharpSDK
 
         internal override void Cleanup()
         {
-            SDK.objectPool.Return(network);
-            SDK.objectPool.Return(senderEndpoint);
-            foreach (var endpoint in receiverEndpoints)
-            {
-                SDK.objectPool.Return(endpoint);
-            }
             receiverEndpoints.Clear();
             SDK.objectPool.Return(receiverEndpoints);
             base.Cleanup();
@@ -1277,37 +1348,29 @@ namespace PartyCSharpSDK
             ) : base(stateChange.stateChange.stateChangeType, StateChangeId)
         {
             Interop.PARTY_VOICE_CHAT_TRANSCRIPTION_RECEIVED_STATE_CHANGE stateChangeConverted = stateChange.voiceChatTranscriptionReceived;
-            this.useObjectPool = true;
             this.result = stateChangeConverted.result;
             this.errorDetail = stateChangeConverted.errorDetail;
-            this.senderChatControl = SDK.objectPool.Retrieve<PARTY_CHAT_CONTROL_HANDLE>(stateChangeConverted.senderChatControl);
+            this.senderChatControl = new PARTY_CHAT_CONTROL_HANDLE(stateChangeConverted.senderChatControl);
             this.receiverChatControls = Converters.PtrToClassListFromPool<PARTY_CHAT_CONTROL_HANDLE, Interop.PARTY_CHAT_CONTROL_HANDLE>(
                 stateChangeConverted.receiverChatControls,
                 stateChangeConverted.receiverChatControlCount,
+                (x) => new PARTY_CHAT_CONTROL_HANDLE(x),
                 SDK.objectPool);
             this.sourceType = stateChangeConverted.sourceType;
-            this.languageCode = Converters.PtrToStringUTF8(stateChangeConverted.languageCode);
-            this.transcription = Converters.PtrToStringUTF8(stateChangeConverted.transcription);
+            // Failed transcriptions can contain unset string pointers in some Party builds.
+            bool succeeded = this.result == PARTY_STATE_CHANGE_RESULT.PARTY_STATE_CHANGE_RESULT_SUCCEEDED;
+            this.languageCode = succeeded ? Converters.PtrToStringUTF8(stateChangeConverted.languageCode) : String.Empty;
+            this.transcription = succeeded ? Converters.PtrToStringUTF8(stateChangeConverted.transcription) : String.Empty;
             this.type = stateChangeConverted.type;
             this.translations = Converters.PtrToClassListFromPool<PARTY_TRANSLATION, Interop.PARTY_TRANSLATION>(
                 stateChangeConverted.translations,
                 stateChangeConverted.translationCount,
+                (x) => new PARTY_TRANSLATION(x),
                 SDK.objectPool);
         }
 
         internal override void Cleanup()
         {
-            SDK.objectPool.Return(senderChatControl);
-            foreach (var chatControl in receiverChatControls)
-            {
-                SDK.objectPool.Return(chatControl);
-            }
-
-            foreach (var translation in translations)
-            {
-                SDK.objectPool.Return(translation);
-            }
-
             receiverChatControls.Clear();
             SDK.objectPool.Return(receiverChatControls);
             translations.Clear();

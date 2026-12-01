@@ -2,7 +2,11 @@ namespace PlayFab.Interop
 {
     public static unsafe partial class Methods
     {
+#if MICROSOFT_GDK_SUPPORT && (UNITY_GAMECORE_XBOXSERIES || UNITY_GAMECORE_XBOXONE) && !UNITY_EDITOR
+        private const string XGameRuntimeLibName = "__Internal";
+#else
         private const string XGameRuntimeLibName = "XGameRuntime.Thunks";
+#endif
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN || MICROSOFT_GDK_SUPPORT
         private const string LibHttpClientLibName = "libHttpClient";
         private const string PlayFabCoreLibName = "PlayFabCore";

@@ -5,9 +5,9 @@ namespace PartyCSharpSDK
     public class PartyError
     {
         public const UInt32 Success = 0x00000000;
-        // BumblelionError.h: c_bumblelionErrorInvalidArg
+        // The Party library's error code for an invalid argument.
         public const UInt32 InvalidArg = 0x0004;
-        // BumblelionError.h: c_bumblelionErrorUnsupportedPartyOption
+        // The Party library's error code for an unsupported Party option.
         public const UInt32 UnsupportedPartyOption = 0x10D1;
 
         public static bool SUCCEEDED(UInt32 error)

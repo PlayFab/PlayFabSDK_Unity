@@ -28,6 +28,7 @@ namespace PlayFab.Tools
         {
             "libHttpClient.dll",
             "Party.dll",
+            "PartyXboxLive.dll",
             "PlayFabCore.dll",
             "PlayFabGameSave.dll",
             "PlayFabMultiplayer.dll",
@@ -36,6 +37,19 @@ namespace PlayFab.Tools
             "XGameRuntime.Thunks.dll",
             "xgameruntime.dll"
         };
+#if MICROSOFT_GDK_SUPPORT
+        public const string TargetGdkConsolePluginPath = "Assets/Plugins/ConsoleGDK";
+
+        internal static System.Collections.Generic.IReadOnlyList<string> RequiredGdkConsoleBinaries { get; } = System.Array.AsReadOnly(new string[]
+        {
+            "Party.dll",
+            "PartyXboxLive.dll",
+            "PlayFabCore.dll",
+            "PlayFabGameSave.dll",
+            "PlayFabMultiplayer.dll",
+            "PlayFabServices.dll"
+        });
+#endif
     }
 }
 #endif

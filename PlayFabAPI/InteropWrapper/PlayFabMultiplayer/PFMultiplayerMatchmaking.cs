@@ -299,7 +299,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
         {
             uint stateChangeCount = 0;
 
-            collection.StateChanges = ObjPool.Retrieve<List<PFMatchmakingStateChange>>();
+            collection.StateChanges = ObjPool.RetrieveList<PFMatchmakingStateChange>();
             unsafe
             {
                 PlayFab.Interop.Multiplayer.PFMatchmakingStateChange** rawStateChanges = null;
@@ -316,13 +316,27 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
                 if (LobbyError.SUCCEEDED(err) && stateChangeCount > 0)
                 {
-                    for (int i = 0; i < stateChangeCount; i++)
+                    try
                     {
-                        PFMatchmakingStateChange stateChangeObj = PFMatchmakingStateChange.CreateFromPtr(rawStateChanges[i]);
-                        if (stateChangeObj.GetType() != typeof(PFMatchmakingStateChange))
+                        for (int i = 0; i < stateChangeCount; i++)
                         {
-                            collection.StateChanges.Add(stateChangeObj);
+                            PFMatchmakingStateChange stateChangeObj = PFMatchmakingStateChange.CreateFromPtr(rawStateChanges[i]);
+                            if (stateChangeObj.GetType() != typeof(PFMatchmakingStateChange))
+                            {
+                                collection.StateChanges.Add(stateChangeObj);
+                            }
                         }
+                    }
+                    catch
+                    {
+                        collection.StateChanges.Clear();
+                        ObjPool.Return(collection.StateChanges);
+                        collection.StateChanges = null;
+                        Methods.PFMultiplayerFinishProcessingMatchmakingStateChanges(
+                            handle.InteropHandle,
+                            stateChangeCount,
+                            rawStateChanges);
+                        throw;
                     }
                 }
 

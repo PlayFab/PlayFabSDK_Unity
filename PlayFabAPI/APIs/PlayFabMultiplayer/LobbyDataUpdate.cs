@@ -114,12 +114,12 @@ namespace PlayFab.Multiplayer
         {
             get
             {
-                return (LobbyMembershipLock)this.Update.MembershipLock;
+                return this.Update.MembershipLock;
             }
 
             set
             {
-                this.Update.MembershipLock = (LobbyMembershipLock)value;
+                this.Update.MembershipLock = value;
             }
         }
 

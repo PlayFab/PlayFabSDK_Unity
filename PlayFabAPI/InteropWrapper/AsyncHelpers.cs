@@ -96,18 +96,28 @@ namespace PlayFab.InteropWrapper
             Marshal.FreeHGlobal(block.Handle);
         }
 
+        [AOT.MonoPInvokeCallback(typeof(Interop.XAsyncCompletionRoutine))]
         private static void AsyncBlockCallback(Interop.XAsyncBlockPtr block)
         {
             Interop.XAsyncBlock asyncBlock = (Interop.XAsyncBlock)Marshal.PtrToStructure(block.Handle, typeof(Interop.XAsyncBlock));
             GCHandle callbackHandle = GCHandle.FromIntPtr(asyncBlock.context);
             var ab = callbackHandle.Target as UnmanagedCallback<Interop.XAsyncCompletionRoutine, Interop.XAsyncCompletionRoutine>;
 
-            // invoke user callback
-            ab?.userCallback(block);
-
-            // clean up pinned GC content
-            callbackHandle.Free();
-            Marshal.FreeHGlobal(block.Handle);
+            try
+            {
+                // invoke user callback
+                ab?.userCallback(block);
+            }
+            catch (Exception exception)
+            {
+                UnityEngine.Debug.LogException(exception);
+            }
+            finally
+            {
+                // clean up pinned GC content
+                callbackHandle.Free();
+                Marshal.FreeHGlobal(block.Handle);
+            }
         }
     }
 }

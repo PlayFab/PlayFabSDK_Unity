@@ -30,7 +30,7 @@ namespace PlayFab.InteropWrapper
 
         internal unsafe static sbyte[] StringToInterop(string str)
         {
-            byte[] bytes = Encoding.Default.GetBytes(str);
+            byte[] bytes = Encoding.UTF8.GetBytes(str);
 
             return Array.ConvertAll(bytes, b => (sbyte)b);
         }
@@ -45,17 +45,16 @@ namespace PlayFab.InteropWrapper
         {
             if (str == null) return;
 
-            *buffer = (sbyte*)disposableBuffer.AddBuffer(str.Length + 1);
+            int byteCount = Encoding.UTF8.GetByteCount(str);
+            byte* bytes = (byte*)disposableBuffer.AddBuffer(byteCount + 1);
 
-            byte[] bytes = Encoding.Default.GetBytes(str);
-            sbyte[] sbytes = Array.ConvertAll(bytes, b => (sbyte)b);
-
-            for (int i = 0; i < sbytes.Length; i++)
+            fixed (char* chars = str)
             {
-                (*buffer)[i] = sbytes[i];
+                Encoding.UTF8.GetBytes(chars, str.Length, bytes, byteCount);
             }
 
-            (*buffer)[sbytes.Length] = 0;
+            bytes[byteCount] = 0;
+            *buffer = (sbyte*)bytes;
         }
 
         internal unsafe static void ArrayToInterop<T>(T[] array, T** buffer, DisposableBuffer disposableBuffer)
@@ -234,6 +233,22 @@ namespace PlayFab.InteropWrapper
             for (ulong i = 0; i < count; i++)
             {
                 array[i] = convert(arrayPtr[i]);
+            }
+
+            return array;
+        }
+
+        internal static unsafe TWrapper[]? InteropPointerArrayToArray<TInterop, TWrapper>(TInterop** arrayPtr, ulong count, Func<TInterop, TWrapper> convert)
+            where TInterop : unmanaged
+            where TWrapper : struct
+        {
+            if (arrayPtr == null) return null;
+
+            TWrapper[] array = new TWrapper[count];
+            for (ulong i = 0; i < count; i++)
+            {
+                TInterop* item = arrayPtr[i];
+                array[i] = item == null ? default : convert(*item);
             }
 
             return array;

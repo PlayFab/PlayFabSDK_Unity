@@ -75,6 +75,29 @@ namespace PlayFab.Tools
                 importer.SaveAndReimport();
             }
         }
+#if MICROSOFT_GDK_SUPPORT
+        void OnPreprocessAsset()
+        {
+            if (!GdkConstants.RequiredGdkConsoleBinaries.Contains(Path.GetFileName(assetPath)) ||
+                !assetPath.StartsWith(GdkConstants.TargetGdkConsolePluginPath + "/", System.StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            var importer = assetImporter as PluginImporter;
+            if (importer == null)
+            {
+                Debug.LogWarning($"Could not get PluginImporter for console GDK binary: {assetPath}");
+                return;
+            }
+
+            importer.SetCompatibleWithAnyPlatform(false);
+            importer.SetCompatibleWithEditor(false);
+            importer.SetCompatibleWithPlatform(BuildTarget.StandaloneWindows64, false);
+            importer.SetCompatibleWithPlatform(BuildTarget.GameCoreXboxSeries, true);
+            importer.SetCompatibleWithPlatform(BuildTarget.GameCoreXboxOne, true);
+        }
+#endif
     }
 }
 #endif

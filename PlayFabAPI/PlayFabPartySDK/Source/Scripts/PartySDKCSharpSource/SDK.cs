@@ -21,15 +21,9 @@ namespace PartyCSharpSDK
             objectPool.AddEntry<List<PARTY_STATE_CHANGE>>(4, new Type[] { });
             // PARTY_STATE_CHANGE_TYPE_ENDPOINT_MESSAGE_RECEIVED
             objectPool.AddEntry<List<PARTY_ENDPOINT_HANDLE>>(32, new Type[] { });
-            objectPool.AddEntry<PARTY_ENDPOINT_MESSAGE_RECEIVED_STATE_CHANGE>(32, new Type[] { typeof(PARTY_STATE_CHANGE_UNION), typeof(IntPtr) });
-            objectPool.AddEntry<PARTY_NETWORK_HANDLE>(32, new Type[] { typeof(Interop.PARTY_NETWORK_HANDLE) });
-            objectPool.AddEntry<PARTY_ENDPOINT_HANDLE>(64, new Type[] { typeof(Interop.PARTY_ENDPOINT_HANDLE) });
             // PARTY_STATE_CHANGE_TYPE_VOICE_CHAT_TRANSCRIPTION_RECEIVED
-            objectPool.AddEntry<PARTY_VOICE_CHAT_TRANSCRIPTION_RECEIVED_STATE_CHANGE>(32, new Type[] { typeof(PARTY_STATE_CHANGE_UNION), typeof(IntPtr) });
             objectPool.AddEntry<List<PARTY_CHAT_CONTROL_HANDLE>>(32, new Type[] { });
             objectPool.AddEntry<List<PARTY_TRANSLATION>>(32, new Type[] { });
-            objectPool.AddEntry<PARTY_CHAT_CONTROL_HANDLE>(64, new Type[] { typeof(Interop.PARTY_CHAT_CONTROL_HANDLE) });
-            objectPool.AddEntry<PARTY_TRANSLATION>(64, new Type[] { typeof(Interop.PARTY_TRANSLATION) });
         }
 
         // PartyManager
@@ -107,7 +101,9 @@ namespace PartyCSharpSDK
                 var networkConfig = new Interop.PARTY_NETWORK_CONFIGURATION(networkConfiguration);
                 SizeT arrayCount;
                 var regionArray = Converters.ClassArrayToPtr<PARTY_REGION, Interop.PARTY_REGION>(regions, (x, xc) => new Interop.PARTY_REGION(x), dc, out arrayCount);
-                var inviteConfig = new Interop.PARTY_INVITATION_CONFIGURATION(initialInvitationConfiguration, dc);
+                var inviteConfig = initialInvitationConfiguration == null
+                    ? default(Interop.PARTY_INVITATION_CONFIGURATION)
+                    : new Interop.PARTY_INVITATION_CONFIGURATION(initialInvitationConfiguration, dc);
                 var asyncId = IntPtr.Zero;
                 if (asyncIdentifier != null)
                 {
@@ -125,7 +121,7 @@ namespace PartyCSharpSDK
                         &networkConfig,
                         arrayCount.ToUInt32(),
                         regionArray,
-                        &inviteConfig,
+                        initialInvitationConfiguration == null ? null : &inviteConfig,
                         asyncId,
                         out interopNetworkDescriptor,
                         invitationIdentifier);
@@ -203,30 +199,45 @@ namespace PartyCSharpSDK
 
             UInt32 stateChangeCount;
             IntPtr rawStateChanges;
-            stateChanges = objectPool.Retrieve<List<PARTY_STATE_CHANGE>>();
+            stateChanges = objectPool.RetrieveList<PARTY_STATE_CHANGE>();
             err = PFPInterop.PartyStartProcessingStateChanges(handle.InteropHandle, out stateChangeCount, out rawStateChanges);
             if (PartyError.SUCCEEDED(err) && stateChangeCount > 0)
             {
                 List<PARTY_STATE_CHANGE> unsupportStateChanges = null;
-                IntPtr* arrayPtr = (IntPtr*)rawStateChanges.ToPointer();
-                for (Int32 i = 0; i < stateChangeCount; i++)
+                try
                 {
-                    PARTY_STATE_CHANGE stateChangeObj = PARTY_STATE_CHANGE.CreateFromPtr(arrayPtr[i]);
-                    if (stateChangeObj.GetType() != typeof(PARTY_STATE_CHANGE))
+                    IntPtr* arrayPtr = (IntPtr*)rawStateChanges.ToPointer();
+                    for (Int32 i = 0; i < stateChangeCount; i++)
                     {
-                        stateChanges.Add(stateChangeObj);
-                    }
-                    else
-                    {
-                        // Remove and immediately finish processing state changes that aren't supported by the
-                        // CSharp wrapper, which will all be of the basic PARTY_STATE_CHANGE type
-                        if (unsupportStateChanges == null)
+                        PARTY_STATE_CHANGE stateChangeObj = PARTY_STATE_CHANGE.CreateFromPtr(arrayPtr[i]);
+                        if (stateChangeObj.GetType() != typeof(PARTY_STATE_CHANGE))
                         {
-                            unsupportStateChanges = objectPool.Retrieve<List<PARTY_STATE_CHANGE>>();
+                            stateChanges.Add(stateChangeObj);
                         }
+                        else
+                        {
+                            // Remove and immediately finish processing state changes that aren't supported by the
+                            // CSharp wrapper, which will all be of the basic PARTY_STATE_CHANGE type
+                            if (unsupportStateChanges == null)
+                            {
+                                unsupportStateChanges = objectPool.RetrieveList<PARTY_STATE_CHANGE>();
+                            }
 
-                        unsupportStateChanges.Add(stateChangeObj);
+                            unsupportStateChanges.Add(stateChangeObj);
+                        }
                     }
+                }
+                catch
+                {
+                    ReturnStateChangesToPool(stateChanges);
+                    stateChanges = null;
+                    if (unsupportStateChanges != null)
+                    {
+                        ReturnStateChangesToPool(unsupportStateChanges);
+                    }
+
+                    PFPInterop.PartyFinishProcessingStateChanges(handle.InteropHandle, stateChangeCount, rawStateChanges);
+                    throw;
                 }
 
                 if (unsupportStateChanges != null)
@@ -253,11 +264,9 @@ namespace PartyCSharpSDK
             for (Int32 i = 0; i < stateChanges.Count; i++)
             {
                 stateChangeIds[i] = stateChanges[i].StateChangeId;
-                stateChanges[i].Cleanup();
             }
 
-            stateChanges.Clear();
-            objectPool.Return(stateChanges);
+            ReturnStateChangesToPool(stateChanges);
 
             err = PFPInterop.PartyFinishProcessingStateChanges(
                 handle.InteropHandle,
@@ -265,6 +274,17 @@ namespace PartyCSharpSDK
                 new IntPtr(stateChangeIds));
 
             return err;
+        }
+
+        private static void ReturnStateChangesToPool(List<PARTY_STATE_CHANGE> stateChanges)
+        {
+            for (Int32 i = 0; i < stateChanges.Count; i++)
+            {
+                stateChanges[i].Cleanup();
+            }
+
+            stateChanges.Clear();
+            objectPool.Return(stateChanges);
         }
 
         public static UInt32 PartyDestroyLocalUser(
@@ -1341,7 +1361,7 @@ namespace PartyCSharpSDK
             IntPtr dataBuffer,
             UInt32 dataBufferSize)
         {
-            if (endpoint == null || queuingConfiguration == null)
+            if (endpoint == null)
             {
                 return PartyError.InvalidArg;
             }
@@ -1361,14 +1381,16 @@ namespace PartyCSharpSDK
             }
 
             // struct type should not invoke GC
-            Interop.PARTY_SEND_MESSAGE_QUEUING_CONFIGURATION configurationInterop = new Interop.PARTY_SEND_MESSAGE_QUEUING_CONFIGURATION(queuingConfiguration);
+            Interop.PARTY_SEND_MESSAGE_QUEUING_CONFIGURATION configurationInterop = queuingConfiguration == null
+                ? default(Interop.PARTY_SEND_MESSAGE_QUEUING_CONFIGURATION)
+                : new Interop.PARTY_SEND_MESSAGE_QUEUING_CONFIGURATION(queuingConfiguration);
             Interop.PARTY_DATA_BUFFER buffer = new Interop.PARTY_DATA_BUFFER(dataBuffer, dataBufferSize);
             return PFPInterop.PartyEndpointSendMessage(
                 endpoint.InteropHandle,
                 targetCount,
                 targetPtr,
                 options,
-                &configurationInterop,
+                queuingConfiguration == null ? null : &configurationInterop,
                 1,
                 &buffer,
                 IntPtr.Zero);
