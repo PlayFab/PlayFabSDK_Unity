@@ -347,7 +347,9 @@ namespace PlayFab.InteropWrapper.Multiplayer
 #else
                 Interop.Multiplayer.PFLobbyLeaveLobbyCompletedStateChange stateChangeConverted = stateChangeUnion.leaveCompleted;
 #endif
-                this.localUser = new PFEntityKey(*stateChangeConverted.localUser);
+                this.localUser = stateChangeConverted.localUser == null
+                    ? default
+                    : new PFEntityKey(*stateChangeConverted.localUser);
                 this.asyncContext = null;
                 if (stateChangeConverted.asyncContext != null)
                 {

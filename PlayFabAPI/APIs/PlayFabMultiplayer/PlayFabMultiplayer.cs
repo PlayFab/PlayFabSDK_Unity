@@ -566,7 +566,7 @@ namespace PlayFab.Multiplayer
             InteropWrapper.Multiplayer.PFLobbyJoinConfiguration configuration = new InteropWrapper.Multiplayer.PFLobbyJoinConfiguration();
             if (memberKeyValuePairs != null)
             {
-                configuration.MemberProperties = (Dictionary<string, string>)memberKeyValuePairs;
+                configuration.MemberProperties = memberKeyValuePairs;
             }
 
             if (Succeeded(InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerJoinLobby(
@@ -1042,7 +1042,7 @@ namespace PlayFab.Multiplayer
                 Dictionary<string, object> payload = new()
                 {
                     { "OSName", SystemInfo.operatingSystem },
-                    { "DeviceMake", "redacted" }, // PlayFab Kit patch: a fixed text, because SystemInfo.deviceName holds the name of the computer.
+                    { "DeviceMake", "redacted" },
                     { "DeviceModel", SystemInfo.deviceModel },
                     { "Platform", Application.platform },
                     { "AppName", Application.productName },

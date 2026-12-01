@@ -39,7 +39,9 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
         internal unsafe PFLobbyServerDataUpdate(Interop.Multiplayer.PFLobbyServerDataUpdate interopStruct)
         {
-            this.NewServer = new PFEntityKey(*interopStruct.newServer);
+            this.NewServer = interopStruct.newServer == null
+                ? default
+                : new PFEntityKey(*interopStruct.newServer);
 
             string[] serverPropertyKeys = Converters.StringPtrToArray(interopStruct.serverPropertyKeys, interopStruct.serverPropertyCount);
             string[] serverPropertyValues = Converters.StringPtrToArray(interopStruct.serverPropertyValues, interopStruct.serverPropertyCount);
@@ -66,9 +68,9 @@ namespace PlayFab.InteropWrapper.Multiplayer
             interopPtr.newServer = null;
             if (!string.IsNullOrWhiteSpace(this.NewServer.Id))
             {
-                InteropWrapper.DisposableBuffer disposableBuffer = new InteropWrapper.DisposableBuffer();
+                InteropWrapper.DisposableBuffer disposableBuffer = disposableCollection.Add(new InteropWrapper.DisposableBuffer());
+                interopPtr.newServer = (Interop.PFEntityKey*)disposableBuffer.AddBuffer(sizeof(Interop.PFEntityKey));
                 PFEntityKey.ToInterop(this.NewServer, interopPtr.newServer, disposableBuffer);
-                disposableCollection.Add(disposableBuffer);
             }
 
             SizeT count;

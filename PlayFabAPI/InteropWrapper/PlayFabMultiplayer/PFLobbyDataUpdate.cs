@@ -39,7 +39,9 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
         internal unsafe PFLobbyDataUpdate(Interop.Multiplayer.PFLobbyDataUpdate interopStruct)
         {
-            this.NewOwner = new PFEntityKey(*interopStruct.newOwner);
+            this.NewOwner = interopStruct.newOwner == null
+                ? default
+                : new PFEntityKey(*interopStruct.newOwner);
             this.MaxMemberCount = Converters.PtrToStruct<uint>((IntPtr)interopStruct.maxMemberCount);
             this.AccessPolicy = Converters.PtrToStruct<PlayFab.Multiplayer.LobbyAccessPolicy>((IntPtr)interopStruct.accessPolicy);
             this.MembershipLock = Converters.PtrToStruct<PlayFab.Multiplayer.LobbyMembershipLock>((IntPtr)interopStruct.membershipLock);
@@ -77,9 +79,9 @@ namespace PlayFab.InteropWrapper.Multiplayer
             interopPtr.newOwner = null;
             if (!string.IsNullOrWhiteSpace(this.NewOwner.Id))
             {
-                InteropWrapper.DisposableBuffer disposableBuffer = new InteropWrapper.DisposableBuffer();
+                InteropWrapper.DisposableBuffer disposableBuffer = disposableCollection.Add(new InteropWrapper.DisposableBuffer());
+                interopPtr.newOwner = (Interop.PFEntityKey*)disposableBuffer.AddBuffer(sizeof(Interop.PFEntityKey));
                 PFEntityKey.ToInterop(this.NewOwner, interopPtr.newOwner, disposableBuffer);
-                disposableCollection.Add(disposableBuffer);
             }
             interopPtr.maxMemberCount = this.MaxMemberCount.HasValue ? (uint*)Converters.StructToPtr<uint>(this.MaxMemberCount.Value, disposableCollection) : null;
             interopPtr.accessPolicy = this.AccessPolicy.HasValue ? (Interop.Multiplayer.PFLobbyAccessPolicy*)Converters.StructToPtr<Interop.Multiplayer.PFLobbyAccessPolicy>((Interop.Multiplayer.PFLobbyAccessPolicy)this.AccessPolicy.Value, disposableCollection) : null;

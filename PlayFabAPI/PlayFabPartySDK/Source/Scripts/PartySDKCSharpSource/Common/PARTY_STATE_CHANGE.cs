@@ -12,7 +12,6 @@ namespace PartyCSharpSDK
         {
             this.StateChangeType = StateChangeType;
             this.StateChangeId = StateChangeId;
-            this.useObjectPool = false;
         }
 
         internal static PARTY_STATE_CHANGE CreateFromPtr(IntPtr stateChangePtr)
@@ -82,7 +81,7 @@ namespace PartyCSharpSDK
                     result = new PARTY_NETWORK_DESTROYED_STATE_CHANGE(stateChangeUnion, stateChangePtr);
                     break;
                 case PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_ENDPOINT_MESSAGE_RECEIVED:
-                    result = SDK.objectPool.Retrieve<PARTY_ENDPOINT_MESSAGE_RECEIVED_STATE_CHANGE>(stateChangeUnion, stateChangePtr);
+                    result = new PARTY_ENDPOINT_MESSAGE_RECEIVED_STATE_CHANGE(stateChangeUnion, stateChangePtr);
                     break;
                 case PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_CREATE_INVITATION_COMPLETED:
                     result = new PARTY_CREATE_INVITATION_COMPLETED_STATE_CHANGE(stateChangeUnion, stateChangePtr);
@@ -160,7 +159,7 @@ namespace PartyCSharpSDK
                     result = new PARTY_SET_TRANSCRIPTION_OPTIONS_COMPLETED_STATE_CHANGE(stateChangeUnion, stateChangePtr);
                     break;
                 case PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_VOICE_CHAT_TRANSCRIPTION_RECEIVED:
-                    result = SDK.objectPool.Retrieve<PARTY_VOICE_CHAT_TRANSCRIPTION_RECEIVED_STATE_CHANGE>(stateChangeUnion, stateChangePtr);
+                    result = new PARTY_VOICE_CHAT_TRANSCRIPTION_RECEIVED_STATE_CHANGE(stateChangeUnion, stateChangePtr);
                     break;
                 case PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_SYNTHESIZE_TEXT_TO_SPEECH_COMPLETED:
                     result = new PARTY_SYNTHESIZE_TEXT_TO_SPEECH_COMPLETED_STATE_CHANGE(stateChangeUnion, stateChangePtr);
@@ -269,15 +268,10 @@ namespace PartyCSharpSDK
 
         internal virtual void Cleanup()
         {
-            if (useObjectPool)
-            {
-                SDK.objectPool.Return(this);
-            }
         }
 
         public PARTY_STATE_CHANGE_TYPE StateChangeType { get; }
         internal IntPtr StateChangeId { get; }
-        protected bool useObjectPool;
     }
 
     public class PARTY_CREATE_NEW_NETWORK_COMPLETED_STATE_CHANGE : PARTY_STATE_CHANGE
@@ -631,13 +625,13 @@ namespace PartyCSharpSDK
             ) : base(stateChange.stateChange.stateChangeType, StateChangeId)
         {
             Interop.PARTY_ENDPOINT_MESSAGE_RECEIVED_STATE_CHANGE stateChangeConverted = stateChange.endpointMessageReceived;
-            // This can be a high frequency state change, using object pool to improve performance.
-            this.useObjectPool = true;
-            this.network = SDK.objectPool.Retrieve<PARTY_NETWORK_HANDLE>(stateChangeConverted.network);
-            this.senderEndpoint = SDK.objectPool.Retrieve<PARTY_ENDPOINT_HANDLE>(stateChangeConverted.senderEndpoint);
+            // This can be a high frequency state change, so its list is pooled.
+            this.network = new PARTY_NETWORK_HANDLE(stateChangeConverted.network);
+            this.senderEndpoint = new PARTY_ENDPOINT_HANDLE(stateChangeConverted.senderEndpoint);
             this.receiverEndpoints = Converters.PtrToClassListFromPool<PARTY_ENDPOINT_HANDLE, Interop.PARTY_ENDPOINT_HANDLE>(
                 stateChangeConverted.receiverEndpoints,
                 stateChangeConverted.receiverEndpointCount,
+                (x) => new PARTY_ENDPOINT_HANDLE(x),
                 SDK.objectPool);
             this.options = stateChangeConverted.options;
             this.messageSize = stateChangeConverted.messageSize;
@@ -646,12 +640,6 @@ namespace PartyCSharpSDK
 
         internal override void Cleanup()
         {
-            SDK.objectPool.Return(network);
-            SDK.objectPool.Return(senderEndpoint);
-            foreach (var endpoint in receiverEndpoints)
-            {
-                SDK.objectPool.Return(endpoint);
-            }
             receiverEndpoints.Clear();
             SDK.objectPool.Return(receiverEndpoints);
             base.Cleanup();
@@ -1360,13 +1348,13 @@ namespace PartyCSharpSDK
             ) : base(stateChange.stateChange.stateChangeType, StateChangeId)
         {
             Interop.PARTY_VOICE_CHAT_TRANSCRIPTION_RECEIVED_STATE_CHANGE stateChangeConverted = stateChange.voiceChatTranscriptionReceived;
-            this.useObjectPool = true;
             this.result = stateChangeConverted.result;
             this.errorDetail = stateChangeConverted.errorDetail;
-            this.senderChatControl = SDK.objectPool.Retrieve<PARTY_CHAT_CONTROL_HANDLE>(stateChangeConverted.senderChatControl);
+            this.senderChatControl = new PARTY_CHAT_CONTROL_HANDLE(stateChangeConverted.senderChatControl);
             this.receiverChatControls = Converters.PtrToClassListFromPool<PARTY_CHAT_CONTROL_HANDLE, Interop.PARTY_CHAT_CONTROL_HANDLE>(
                 stateChangeConverted.receiverChatControls,
                 stateChangeConverted.receiverChatControlCount,
+                (x) => new PARTY_CHAT_CONTROL_HANDLE(x),
                 SDK.objectPool);
             this.sourceType = stateChangeConverted.sourceType;
             // Failed transcriptions can contain unset string pointers in some Party builds.
@@ -1377,22 +1365,12 @@ namespace PartyCSharpSDK
             this.translations = Converters.PtrToClassListFromPool<PARTY_TRANSLATION, Interop.PARTY_TRANSLATION>(
                 stateChangeConverted.translations,
                 stateChangeConverted.translationCount,
+                (x) => new PARTY_TRANSLATION(x),
                 SDK.objectPool);
         }
 
         internal override void Cleanup()
         {
-            SDK.objectPool.Return(senderChatControl);
-            foreach (var chatControl in receiverChatControls)
-            {
-                SDK.objectPool.Return(chatControl);
-            }
-
-            foreach (var translation in translations)
-            {
-                SDK.objectPool.Return(translation);
-            }
-
             receiverChatControls.Clear();
             SDK.objectPool.Return(receiverChatControls);
             translations.Clear();

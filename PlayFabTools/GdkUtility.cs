@@ -380,6 +380,14 @@ namespace PlayFab.Tools
         
         private static void CopyGdkBinaries(string gdkPath, bool overwrite = false)
         {
+            CopyGdkPcBinaries(gdkPath, overwrite);
+#if MICROSOFT_GDK_SUPPORT && (UNITY_GAMECORE_XBOXSERIES || UNITY_GAMECORE_XBOXONE)
+            CopyGdkConsoleBinaries();
+#endif
+        }
+
+        private static void CopyGdkPcBinaries(string gdkPath, bool overwrite)
+        {
             // Try the GrdkInstallPath/GRDK/GameKit/Redist/x64 path first
             string binPath = Path.Combine(gdkPath, "windows", "bin", "x64");
 
@@ -416,21 +424,12 @@ namespace PlayFab.Tools
                     Debug.LogError($"[PlayFab.Tools.GdkUtility] Required binary not found: {sourcePath}");
                 }
             }
-#if UNITY_GAMECORE
-
-            // PlayFab Kit patch: a console player needs the console builds too.
-            CopyGdkConsoleBinaries(overwrite);
-#endif
         }
-#if UNITY_GAMECORE
 
-        // PlayFab Kit patch: copies the console builds of the PlayFab and Party libraries into TargetGdkConsolePluginPath,
-        // from the xbox\bin\x64 folder of the GDK that Unity's console module builds the player with.
-        // GdkBinaryAssetProcessor marks each copy for the XBOX consoles only.
-        private static void CopyGdkConsoleBinaries(bool overwrite)
+#if MICROSOFT_GDK_SUPPORT && (UNITY_GAMECORE_XBOXSERIES || UNITY_GAMECORE_XBOXONE)
+        private static void CopyGdkConsoleBinaries()
         {
             string gdkPath = GetConsoleGdkPath();
-
             if (string.IsNullOrEmpty(gdkPath))
             {
                 return;
@@ -443,67 +442,84 @@ namespace PlayFab.Tools
             {
                 string sourcePath = Path.Combine(binPath, binaryName);
                 string destPath = Path.Combine(GdkConstants.TargetGdkConsolePluginPath, binaryName);
-
-                if (File.Exists(destPath) && !overwrite)
+                if (!File.Exists(sourcePath))
                 {
+                    Debug.LogError($"[PlayFab.Tools.GdkUtility] Required console binary not found: {sourcePath}");
                     continue;
                 }
 
                 try
                 {
+                    if (IsCurrentConsoleCopy(sourcePath, destPath))
+                    {
+                        continue;
+                    }
+
                     WriteConsoleBinaryMeta(destPath + ".meta");
                     File.Copy(sourcePath, destPath, true);
+                    File.SetLastWriteTimeUtc(destPath, File.GetLastWriteTimeUtc(sourcePath));
                 }
-                catch (Exception ex) when (ex is FileNotFoundException || ex is DirectoryNotFoundException)
+                catch (IOException ex)
                 {
-                    Debug.LogError($"[PlayFab.Tools.GdkUtility] Required console binary not found: {sourcePath}. A console player needs the GDK with Xbox extensions.");
+                    Debug.LogError($"[PlayFab.Tools.GdkUtility] Could not copy console binary {binaryName}: {ex.Message}");
                 }
-                catch (Exception ex)
+                catch (UnauthorizedAccessException ex)
                 {
-                    Debug.LogError($"[PlayFab.Tools.GdkUtility] Failed to copy console binary {binaryName}: {ex.Message}");
+                    Debug.LogError($"[PlayFab.Tools.GdkUtility] Access denied while copying console binary {binaryName}: {ex.Message}");
                 }
             }
         }
 
-        // PlayFab Kit patch: the .meta file of a console copy, a native plugin for the XBOX consoles only, written before
-        // Unity first sees the copy. Without it, Unity's first look at the copy finds two libraries with the same name for
-        // the Editor. A .meta file that exists stays as it is, and GdkBinaryAssetProcessor keeps its platforms.
         private static void WriteConsoleBinaryMeta(string metaPath)
         {
+            FileStream stream;
             try
             {
-                using (var stream = new FileStream(metaPath, FileMode.CreateNew, FileAccess.Write))
-                using (var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false)))
-                {
-                    writer.Write("fileFormatVersion: 2\nguid: " + Guid.NewGuid().ToString("N") + "\nPluginImporter:\n  externalObjects: {}\n" +
-                        "  serializedVersion: 3\n  iconMap: {}\n  executionOrder: {}\n  defineConstraints: []\n  isPreloaded: 0\n" +
-                        "  isOverridable: 0\n  isExplicitlyReferenced: 0\n  validateReferences: 1\n  platformData:\n" +
-                        "    Any:\n      enabled: 0\n      settings: {}\n    Editor:\n      enabled: 0\n      settings: {}\n" +
-                        "    GameCoreScarlett:\n      enabled: 1\n      settings: {}\n    GameCoreXboxOne:\n      enabled: 1\n      settings: {}\n" +
-                        "  userData:\n  assetBundleName:\n  assetBundleVariant:\n");
-                }
+                stream = new FileStream(metaPath, FileMode.CreateNew, FileAccess.Write);
             }
-            catch (IOException) when (File.Exists(metaPath))
+            catch (IOException ex) when ((ex.HResult & 0xffff) == 80 || (ex.HResult & 0xffff) == 183)
             {
-                // Unity or an earlier copy made it.
+                return;
+            }
+
+            using (stream)
+            using (var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false)))
+            {
+                writer.Write("fileFormatVersion: 2\nguid: " + Guid.NewGuid().ToString("N") + "\nPluginImporter:\n  externalObjects: {}\n" +
+                    "  serializedVersion: 3\n  iconMap: {}\n  executionOrder: {}\n  defineConstraints: []\n  isPreloaded: 0\n" +
+                    "  isOverridable: 0\n  isExplicitlyReferenced: 0\n  validateReferences: 1\n  platformData:\n" +
+                    "    Any:\n      enabled: 0\n      settings: {}\n    Editor:\n      enabled: 0\n      settings: {}\n" +
+                    "    GameCoreScarlett:\n      enabled: 1\n      settings: {}\n    GameCoreXboxOne:\n      enabled: 1\n      settings: {}\n" +
+                    "  userData:\n  assetBundleName:\n  assetBundleVariant:\n");
             }
         }
 
-        // PlayFab Kit patch: the folder of the GDK edition that Unity's console module requires for the active build
-        // target, or null. The module's GameCoreUtils.GetRequiredGdkEdition is read by reflection, as Unity's GDK packages do.
+        private static bool IsCurrentConsoleCopy(string sourcePath, string destPath)
+        {
+            var source = new FileInfo(sourcePath);
+            var copy = new FileInfo(destPath);
+            return copy.Exists && copy.Length == source.Length && copy.LastWriteTimeUtc == source.LastWriteTimeUtc;
+        }
+
         private static string GetConsoleGdkPath()
         {
             int edition;
-
             try
             {
                 var utils = Type.GetType("UnityEditor.GameCore.GameCoreUtils, UnityEditor.GameCoreCommon.Extensions");
                 var method = utils?.GetMethod("GetRequiredGdkEdition", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-                edition = method == null ? -1 : (int)method.Invoke(null, new object[] { EditorUserBuildSettings.activeBuildTarget });
+                if (method == null ||
+                    !(method.Invoke(null, new object[] { EditorUserBuildSettings.activeBuildTarget }) is int requiredEdition))
+                {
+                    Debug.LogError("[PlayFab.Tools.GdkUtility] Could not read the GDK edition required by the active console module.");
+                    return null;
+                }
+
+                edition = requiredEdition;
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PlayFab.Tools.GdkUtility] Could not read the GDK edition of the console module: {ex.Message}");
+                Debug.LogError($"[PlayFab.Tools.GdkUtility] Could not read the GDK edition required by the active console module: {(ex.InnerException ?? ex).Message}");
                 return null;
             }
 
@@ -515,7 +531,7 @@ namespace PlayFab.Tools
                 }
             }
 
-            Debug.LogError($"[PlayFab.Tools.GdkUtility] The console module requires GDK edition {edition}, which is not installed, so no console binary was copied.");
+            Debug.LogError($"[PlayFab.Tools.GdkUtility] The console module requires GDK edition {edition}, which is not installed.");
             return null;
         }
 #endif

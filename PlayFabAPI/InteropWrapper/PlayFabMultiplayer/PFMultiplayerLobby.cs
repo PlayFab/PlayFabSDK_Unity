@@ -176,7 +176,6 @@ namespace PlayFab.InteropWrapper.Multiplayer
                     }
 
                     Interop.PFEntityKey* interopEntityKey = stackalloc Interop.PFEntityKey[1];
-                    interopEntityKey = null;
                     InteropWrapper.DisposableBuffer disposableBuffer = new InteropWrapper.DisposableBuffer();
                     PFEntityKey.ToInterop(targetMember, interopEntityKey, disposableBuffer);
                     dc.Add(disposableBuffer);
@@ -377,7 +376,6 @@ namespace PlayFab.InteropWrapper.Multiplayer
                     Interop.Multiplayer.PFLobbyInviteListenerStatus interopStatus;
                     
                     Interop.PFEntityKey* interopEntityKey = stackalloc Interop.PFEntityKey[1];
-                    interopEntityKey = null;
                     InteropWrapper.DisposableBuffer disposableBuffer = new InteropWrapper.DisposableBuffer();
                     PFEntityKey.ToInterop(listeningEntity, interopEntityKey, disposableBuffer);
                     dc.Add(disposableBuffer);

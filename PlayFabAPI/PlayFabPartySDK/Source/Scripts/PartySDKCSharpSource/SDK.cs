@@ -21,15 +21,9 @@ namespace PartyCSharpSDK
             objectPool.AddEntry<List<PARTY_STATE_CHANGE>>(4, new Type[] { });
             // PARTY_STATE_CHANGE_TYPE_ENDPOINT_MESSAGE_RECEIVED
             objectPool.AddEntry<List<PARTY_ENDPOINT_HANDLE>>(32, new Type[] { });
-            objectPool.AddEntry<PARTY_ENDPOINT_MESSAGE_RECEIVED_STATE_CHANGE>(32, new Type[] { typeof(PARTY_STATE_CHANGE_UNION), typeof(IntPtr) });
-            objectPool.AddEntry<PARTY_NETWORK_HANDLE>(32, new Type[] { typeof(Interop.PARTY_NETWORK_HANDLE) });
-            objectPool.AddEntry<PARTY_ENDPOINT_HANDLE>(64, new Type[] { typeof(Interop.PARTY_ENDPOINT_HANDLE) });
             // PARTY_STATE_CHANGE_TYPE_VOICE_CHAT_TRANSCRIPTION_RECEIVED
-            objectPool.AddEntry<PARTY_VOICE_CHAT_TRANSCRIPTION_RECEIVED_STATE_CHANGE>(32, new Type[] { typeof(PARTY_STATE_CHANGE_UNION), typeof(IntPtr) });
             objectPool.AddEntry<List<PARTY_CHAT_CONTROL_HANDLE>>(32, new Type[] { });
             objectPool.AddEntry<List<PARTY_TRANSLATION>>(32, new Type[] { });
-            objectPool.AddEntry<PARTY_CHAT_CONTROL_HANDLE>(64, new Type[] { typeof(Interop.PARTY_CHAT_CONTROL_HANDLE) });
-            objectPool.AddEntry<PARTY_TRANSLATION>(64, new Type[] { typeof(Interop.PARTY_TRANSLATION) });
         }
 
         // PartyManager

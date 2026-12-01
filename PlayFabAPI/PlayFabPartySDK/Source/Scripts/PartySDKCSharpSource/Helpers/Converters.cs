@@ -127,7 +127,7 @@ namespace PartyCSharpSDK
             return ret;
         }
 
-        public static List<ClassType> PtrToClassListFromPool<ClassType, InteropStructType>(IntPtr rawPtr, UInt32 count, ObjectPool objectPool)
+        public static List<ClassType> PtrToClassListFromPool<ClassType, InteropStructType>(IntPtr rawPtr, UInt32 count, Func<InteropStructType, ClassType> ctor, ObjectPool objectPool)
         {
             List<ClassType> objectList = objectPool.Retrieve<List<ClassType>>();
             if (IntPtr.Zero != rawPtr)
@@ -137,7 +137,7 @@ namespace PartyCSharpSDK
                 for (Int32 i = 0; i < count; i++)
                 {
                     InteropStructType u = (InteropStructType)Marshal.PtrToStructure(arrayPtr.OffsetPF(i * structSize), typeof(InteropStructType));
-                    objectList.Add(objectPool.Retrieve<ClassType>(u));
+                    objectList.Add(ctor(u));
                 }
             }
 

@@ -75,13 +75,7 @@ namespace PlayFab.Tools
                 importer.SaveAndReimport();
             }
         }
-#if UNITY_GAMECORE
-
-        /// <summary>
-        /// PlayFab Kit patch: configures a console copy of a required binary before its first import, for the XBOX
-        /// consoles only. So the Editor never sees two libraries with the same name: the Editor and Windows players load
-        /// the copies of the windows\bin\x64 folder.
-        /// </summary>
+#if MICROSOFT_GDK_SUPPORT
         void OnPreprocessAsset()
         {
             if (!GdkConstants.RequiredGdkConsoleBinaries.Contains(Path.GetFileName(assetPath)) ||
