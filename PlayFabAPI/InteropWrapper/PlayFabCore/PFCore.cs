@@ -18,14 +18,21 @@ namespace PlayFab.InteropWrapper.Core
             return new(result);
         }
 #else
+#if (UNITY_PS5 || UNITY_SWITCH2 || UNITY_OUNCE) && !UNITY_EDITOR
+        private static partial int InitializePlatform();
+#endif
+
         /// <summary>
         /// Initialize PlayFabCore global state. Custom platform hooks must be configured prior to calling PFInitialize.
         /// </summary>
         /// <returns>Result code for this API operation.</returns>
         public static PFResult PFInitialize()
         {
-            var result = Interop.Methods.PFInitialize(AsyncHelpers.DefaultQueue.handle.intPtr);
-            return new(result);
+#if (UNITY_PS5 || UNITY_SWITCH2 || UNITY_OUNCE) && !UNITY_EDITOR
+            return new(InitializePlatform());
+#else
+            return new(Interop.Methods.PFInitialize(AsyncHelpers.DefaultQueue.handle.intPtr));
+#endif
         }
 #endif
 

@@ -27,6 +27,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using PlayFab.InteropWrapper.Shared;
 
     public class PFMultiplayerPort
     {
@@ -39,22 +40,22 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
         internal unsafe PFMultiplayerPort(Interop.Multiplayer.PFMultiplayerPort* interopStruct)
         {
-            Name = Converters.PtrToStringUTF8((IntPtr)interopStruct->name);
+            Name = InteropConverters.PtrToStringUTF8((IntPtr)interopStruct->name);
             Num = interopStruct->num;
             Protocol = (PFMultiplayerProtocolType)(interopStruct->protocol);
         }
 
-        internal unsafe Interop.Multiplayer.PFMultiplayerPort* ToPointer(DisposableCollection disposableCollection)
+        internal unsafe Interop.Multiplayer.PFMultiplayerPort* ToPointer(InteropDisposableCollection disposableCollection)
         {
             Interop.Multiplayer.PFMultiplayerPort portPtr = new Interop.Multiplayer.PFMultiplayerPort();
 
-            UTF8StringPtr namePtr = new UTF8StringPtr(this.Name, disposableCollection);
+            InteropUTF8StringPtr namePtr = new InteropUTF8StringPtr(this.Name, disposableCollection);
             portPtr.name = namePtr.Pointer;
 
             portPtr.num = this.Num;
             portPtr.protocol = (Interop.Multiplayer.PFMultiplayerProtocolType)this.Protocol;
 
-            return (Interop.Multiplayer.PFMultiplayerPort*)Converters.StructToPtr<Interop.Multiplayer.PFMultiplayerPort>(portPtr, disposableCollection);
+            return (Interop.Multiplayer.PFMultiplayerPort*)InteropConverters.StructToPtr<Interop.Multiplayer.PFMultiplayerPort>(portPtr, disposableCollection);
 
         }
 

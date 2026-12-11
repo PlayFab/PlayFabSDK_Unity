@@ -5,7 +5,7 @@ using PlayFab.InteropWrapper.Core;
 
 namespace PlayFab.InteropWrapper.Services
 {
-    public static class PFServices
+    public static partial class PFServices
     {
 #if UNITY_ANDROID
         /// <summary>
@@ -29,6 +29,10 @@ namespace PlayFab.InteropWrapper.Services
             }
         }
 #else
+#if (UNITY_PS5 || UNITY_SWITCH2 || UNITY_OUNCE) && !UNITY_EDITOR
+        private static partial int InitializePlatform();
+#endif
+
         /// <summary>
         /// Initializes PlayFab Services global state
         /// </summary>
@@ -40,8 +44,11 @@ namespace PlayFab.InteropWrapper.Services
         /// <returns>Result code for this API operation.</returns>
         public static PFResult PFServicesInitialize()
         {
-            var result = Interop.Methods.PFServicesInitialize(AsyncHelpers.DefaultQueue.handle.intPtr);
-            return new(result);
+#if (UNITY_PS5 || UNITY_SWITCH2 || UNITY_OUNCE) && !UNITY_EDITOR
+            return new(InitializePlatform());
+#else
+            return new(Interop.Methods.PFServicesInitialize(AsyncHelpers.DefaultQueue.handle.intPtr));
+#endif
         }
 #endif
 

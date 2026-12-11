@@ -9,6 +9,9 @@ namespace PlayFab.Interop
         public sbyte* partyId;
 
         [NativeTypeName("const char *")]
+        public sbyte* region;
+
+        [NativeTypeName("const char *")]
         public sbyte* serializedNetworkDescriptor;
     }
 }

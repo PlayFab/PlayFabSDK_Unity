@@ -6,6 +6,10 @@ namespace PlayFab.Interop
     {
         [DllImport(PlayFabCoreLibName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("HRESULT")]
+        public static extern int PFSettingsSetTraceLevel(PFTraceLevel traceLevel);
+
+        [DllImport(PlayFabCoreLibName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        [return: NativeTypeName("HRESULT")]
         public static extern int PFTraceEnableTraceToFile([NativeTypeName("const char *")] sbyte* traceFileDirectory);
     }
 }

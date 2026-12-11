@@ -27,13 +27,14 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using PlayFab.InteropWrapper.Shared;
 
     public class PFLobbySearchResult
     {
         internal unsafe PFLobbySearchResult(Interop.Multiplayer.PFLobbySearchResult* interopStruct)
         {
-            this.LobbyId = Converters.PtrToStringUTF8((IntPtr)interopStruct->lobbyId);
-            this.ConnectionString = Converters.PtrToStringUTF8((IntPtr)interopStruct->connectionString);
+            this.LobbyId = InteropConverters.PtrToStringUTF8((IntPtr)interopStruct->lobbyId);
+            this.ConnectionString = InteropConverters.PtrToStringUTF8((IntPtr)interopStruct->connectionString);
             this.OwnerEntity = interopStruct->ownerEntity == null
                 ? default
                 : new PFEntityKey(*interopStruct->ownerEntity);
@@ -42,8 +43,8 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
             if (interopStruct->searchPropertyCount > 0)
             {
-                string[] searchPropertyKeys = Converters.StringPtrToArray(interopStruct->searchPropertyKeys, interopStruct->searchPropertyCount);
-                string[] searchPropertyValues = Converters.StringPtrToArray(interopStruct->searchPropertyValues, interopStruct->searchPropertyCount);
+                string[] searchPropertyKeys = InteropConverters.StringPtrToArray(interopStruct->searchPropertyKeys, interopStruct->searchPropertyCount);
+                string[] searchPropertyValues = InteropConverters.StringPtrToArray(interopStruct->searchPropertyValues, interopStruct->searchPropertyCount);
                 if (searchPropertyKeys.Length == searchPropertyValues.Length)
                 {
                     this.SearchProperties = Enumerable.Range(0, searchPropertyKeys.Length).ToDictionary(

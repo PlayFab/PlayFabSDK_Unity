@@ -3,6 +3,7 @@ using PartyXBLCSharpSDK.Interop;
 using System.Runtime.InteropServices;
 using System.Diagnostics;
 using PartyCSharpSDK;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyXBLCSharpSDK
 {
@@ -64,9 +65,9 @@ namespace PartyXBLCSharpSDK
         {
             Interop.PARTY_XBL_TOKEN_AND_SIGNATURE_REQUESTED_STATE_CHANGE stateChangeConverted = stateChange.tokenAndSignatureRequested;
             this.correlationId = stateChangeConverted.correlationId;
-            this.method = Converters.PtrToStringUTF8(stateChangeConverted.method);
-            this.url = Converters.PtrToStringUTF8(stateChangeConverted.url);
-            this.headers = Converters.PtrToClassArray<PARTY_XBL_HTTP_HEADER, Interop.PARTY_XBL_HTTP_HEADER>(
+            this.method = InteropConverters.PtrToStringUTF8(stateChangeConverted.method);
+            this.url = InteropConverters.PtrToStringUTF8(stateChangeConverted.url);
+            this.headers = InteropConverters.PtrToClassArray<PARTY_XBL_HTTP_HEADER, Interop.PARTY_XBL_HTTP_HEADER>(
                 stateChangeConverted.headers,
                 stateChangeConverted.headerCount,
                 (x) => new PARTY_XBL_HTTP_HEADER(x));
@@ -149,8 +150,8 @@ namespace PartyXBLCSharpSDK
                 this.asyncIdentifier = asyncGcHandle.Target;
                 asyncGcHandle.Free();
             }
-            this.entityId = Converters.PtrToStringUTF8(stateChangeConverted.entityId);
-            this.titlePlayerEntityToken = Converters.PtrToStringUTF8(stateChangeConverted.titlePlayerEntityToken);
+            this.entityId = InteropConverters.PtrToStringUTF8(stateChangeConverted.entityId);
+            this.titlePlayerEntityToken = InteropConverters.PtrToStringUTF8(stateChangeConverted.titlePlayerEntityToken);
             this.expirationTime = stateChangeConverted.expirationTime;
         }
 
@@ -172,7 +173,7 @@ namespace PartyXBLCSharpSDK
             Interop.PARTY_XBL_GET_ENTITY_IDS_FROM_XBOX_LIVE_USER_IDS_COMPLETED_STATE_CHANGE stateChangeConverted = stateChange.getEntityIdsFromXboxLiveUserIdsCompleted;
             this.result = stateChangeConverted.result;
             this.errorDetail = stateChangeConverted.errorDetail;
-            this.xboxLiveSandbox = Converters.PtrToStringUTF8(stateChangeConverted.xboxLiveSandbox);
+            this.xboxLiveSandbox = InteropConverters.PtrToStringUTF8(stateChangeConverted.xboxLiveSandbox);
             this.localChatUser = new PARTY_XBL_CHAT_USER_HANDLE(stateChangeConverted.localChatUser);
             this.asyncIdentifier = null;
             if (stateChangeConverted.asyncIdentifier != IntPtr.Zero)
@@ -181,7 +182,7 @@ namespace PartyXBLCSharpSDK
                 this.asyncIdentifier = asyncGcHandle.Target;
                 asyncGcHandle.Free();
             }
-            this.entityIdMappings = Converters.PtrToClassArray<PARTY_XBL_XBOX_USER_ID_TO_PLAYFAB_ENTITY_ID_MAPPING, Interop.PARTY_XBL_XBOX_USER_ID_TO_PLAYFAB_ENTITY_ID_MAPPING>(
+            this.entityIdMappings = InteropConverters.PtrToClassArray<PARTY_XBL_XBOX_USER_ID_TO_PLAYFAB_ENTITY_ID_MAPPING, Interop.PARTY_XBL_XBOX_USER_ID_TO_PLAYFAB_ENTITY_ID_MAPPING>(
                 stateChangeConverted.entityIdMappings,
                 stateChangeConverted.entityIdMappingCount,
                 (x) => new PARTY_XBL_XBOX_USER_ID_TO_PLAYFAB_ENTITY_ID_MAPPING(x));

@@ -25,6 +25,7 @@
 namespace PlayFab.InteropWrapper.Multiplayer
 {
     using System;
+    using PlayFab.InteropWrapper.Shared;
 
     public class PFLobbyMemberUpdateSummary
     {
@@ -32,7 +33,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
         {
             this.Member = new PFEntityKey(interopStruct.member);
             this.ConnectionStatusUpdated = Convert.ToBoolean(interopStruct.connectionStatusUpdated);
-            this.UpdatedMemberPropertyKeys = Converters.StringPtrToArray(interopStruct.updatedMemberPropertyKeys, interopStruct.updatedMemberPropertyCount);
+            this.UpdatedMemberPropertyKeys = InteropConverters.StringPtrToArray(interopStruct.updatedMemberPropertyKeys, interopStruct.updatedMemberPropertyCount);
         }
 
         public PFEntityKey Member { get; private set; }

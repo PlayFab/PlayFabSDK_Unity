@@ -53,6 +53,12 @@ namespace PlayFab.Interop
         [NativeTypeName("uint32_t")]
         public uint statisticsCount;
 
+        [NativeTypeName("const struct PFStatisticColumnCollectionDictionaryEntry *")]
+        public PFStatisticColumnCollectionDictionaryEntry* statisticsColumnDetails;
+
+        [NativeTypeName("uint32_t")]
+        public uint statisticsColumnDetailsCount;
+
         [NativeTypeName("int32_t")]
         public int versionNumber;
     }

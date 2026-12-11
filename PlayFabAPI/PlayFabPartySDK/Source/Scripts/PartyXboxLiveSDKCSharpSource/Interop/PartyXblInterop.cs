@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 using PartyCSharpSDK;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyXBLCSharpSDK.Interop
 {
@@ -204,7 +205,7 @@ namespace PartyXBLCSharpSDK.Interop
         [DllImport(ThunkDllName, CallingConvention = CallingConvention.StdCall)]
         internal static extern UInt32 PartyXblGetErrorMessage(
             UInt32 error,
-            out UTF8StringPtr errorMessage);
+            out InteropUTF8StringPtr errorMessage);
 
         //PartyXblCreateLocalChatUser(
         //    PARTY_XBL_HANDLE handle,

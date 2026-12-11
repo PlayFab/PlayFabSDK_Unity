@@ -3,6 +3,7 @@ using PartyCSharpSDK.Interop;
 using System.Runtime.InteropServices;
 using System.Collections.Generic;
 using System.Diagnostics;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyCSharpSDK
 {
@@ -286,7 +287,7 @@ namespace PartyCSharpSDK
             this.localUser = new PARTY_LOCAL_USER_HANDLE(stateChangeConverted.localUser);
             this.networkConfiguration = new PARTY_NETWORK_CONFIGURATION(stateChangeConverted.networkConfiguration);
             this.regionCount = stateChangeConverted.regionCount;
-            this.regions = Converters.PtrToClassArray<PARTY_REGION, Interop.PARTY_REGION>(
+            this.regions = InteropConverters.PtrToClassArray<PARTY_REGION, Interop.PARTY_REGION>(
                 stateChangeConverted.regions,
                 regionCount,
                 (x) => new PARTY_REGION(x));
@@ -300,7 +301,7 @@ namespace PartyCSharpSDK
             }
 
             this.networkDescriptor = new PARTY_NETWORK_DESCRIPTOR(stateChangeConverted.networkDescriptor);
-            this.appliedInitialInvitationIdentifier = Converters.PtrToStringUTF8(stateChangeConverted.appliedInitialInvitationIdentifier);
+            this.appliedInitialInvitationIdentifier = InteropConverters.PtrToStringUTF8(stateChangeConverted.appliedInitialInvitationIdentifier);
         }
 
         public PARTY_STATE_CHANGE_RESULT result { get; }
@@ -411,7 +412,7 @@ namespace PartyCSharpSDK
             this.errorDetail = stateChangeConverted.errorDetail;
             this.network = new PARTY_NETWORK_HANDLE(stateChangeConverted.network);
             this.localUser = new PARTY_LOCAL_USER_HANDLE(stateChangeConverted.localUser);
-            this.invitationIdentifier = Converters.PtrToStringUTF8(stateChangeConverted.invitationIdentifier);
+            this.invitationIdentifier = InteropConverters.PtrToStringUTF8(stateChangeConverted.invitationIdentifier);
             this.asyncIdentifier = null;
             if (stateChangeConverted.asyncIdentifier != IntPtr.Zero)
             {
@@ -452,7 +453,7 @@ namespace PartyCSharpSDK
         {
             Interop.PARTY_NETWORK_CONFIGURATION_MADE_AVAILABLE_STATE_CHANGE stateChangeConverted = stateChange.networkConfigurationMadeAvailable;
             this.network = new PARTY_NETWORK_HANDLE(stateChangeConverted.network);
-            this.networkConfiguration = Converters.PtrToClass<PARTY_NETWORK_CONFIGURATION, Interop.PARTY_NETWORK_CONFIGURATION>(
+            this.networkConfiguration = InteropConverters.PtrToClass<PARTY_NETWORK_CONFIGURATION, Interop.PARTY_NETWORK_CONFIGURATION>(
                 stateChangeConverted.networkConfiguration,
                 (x) => new PARTY_NETWORK_CONFIGURATION(x));
         }
@@ -628,7 +629,7 @@ namespace PartyCSharpSDK
             // This can be a high frequency state change, so its list is pooled.
             this.network = new PARTY_NETWORK_HANDLE(stateChangeConverted.network);
             this.senderEndpoint = new PARTY_ENDPOINT_HANDLE(stateChangeConverted.senderEndpoint);
-            this.receiverEndpoints = Converters.PtrToClassListFromPool<PARTY_ENDPOINT_HANDLE, Interop.PARTY_ENDPOINT_HANDLE>(
+            this.receiverEndpoints = InteropConverters.PtrToClassListFromPool<PARTY_ENDPOINT_HANDLE, Interop.PARTY_ENDPOINT_HANDLE>(
                 stateChangeConverted.receiverEndpoints,
                 stateChangeConverted.receiverEndpointCount,
                 (x) => new PARTY_ENDPOINT_HANDLE(x),
@@ -855,7 +856,7 @@ namespace PartyCSharpSDK
             this.result = stateChangeConverted.result;
             this.errorDetail = stateChangeConverted.errorDetail;
             this.network = new PARTY_NETWORK_HANDLE(stateChangeConverted.network);
-            this.kickedEntityId = Converters.PtrToStringUTF8(stateChangeConverted.kickedEntityId);
+            this.kickedEntityId = InteropConverters.PtrToStringUTF8(stateChangeConverted.kickedEntityId);
             this.asyncIdentifier = null;
             if (stateChangeConverted.asyncIdentifier != IntPtr.Zero)
             {
@@ -883,7 +884,7 @@ namespace PartyCSharpSDK
             this.errorDetail = stateChangeConverted.errorDetail;
             this.localDevice = new PARTY_DEVICE_HANDLE(stateChangeConverted.localDevice);
             this.localUser = new PARTY_LOCAL_USER_HANDLE(stateChangeConverted.localUser);
-            this.languageCode = Converters.PtrToStringUTF8(stateChangeConverted.languageCode);
+            this.languageCode = InteropConverters.PtrToStringUTF8(stateChangeConverted.languageCode);
             this.asyncIdentifier = null;
             if (stateChangeConverted.asyncIdentifier != IntPtr.Zero)
             {
@@ -1059,7 +1060,7 @@ namespace PartyCSharpSDK
             this.errorDetail = stateChangeConverted.errorDetail;
             this.localChatControl = new PARTY_CHAT_CONTROL_HANDLE(stateChangeConverted.localChatControl);
             this.audioDeviceSelectionType = stateChangeConverted.audioDeviceSelectionType;
-            this.audioDeviceSelectionContext = Converters.PtrToStringUTF8(stateChangeConverted.audioDeviceSelectionContext);
+            this.audioDeviceSelectionContext = InteropConverters.PtrToStringUTF8(stateChangeConverted.audioDeviceSelectionContext);
             this.asyncIdentifier = null;
             if (stateChangeConverted.asyncIdentifier != IntPtr.Zero)
             {
@@ -1088,7 +1089,7 @@ namespace PartyCSharpSDK
             this.errorDetail = stateChangeConverted.errorDetail;
             this.localChatControl = new PARTY_CHAT_CONTROL_HANDLE(stateChangeConverted.localChatControl);
             this.audioDeviceSelectionType = stateChangeConverted.audioDeviceSelectionType;
-            this.audioDeviceSelectionContext = Converters.PtrToStringUTF8(stateChangeConverted.audioDeviceSelectionContext);
+            this.audioDeviceSelectionContext = InteropConverters.PtrToStringUTF8(stateChangeConverted.audioDeviceSelectionContext);
             this.asyncIdentifier = null;
             if (stateChangeConverted.asyncIdentifier != IntPtr.Zero)
             {
@@ -1175,7 +1176,7 @@ namespace PartyCSharpSDK
             this.result = stateChangeConverted.result;
             this.errorDetail = stateChangeConverted.errorDetail;
             this.localChatControl = new PARTY_CHAT_CONTROL_HANDLE(stateChangeConverted.localChatControl);
-            this.languageCode = Converters.PtrToStringUTF8(stateChangeConverted.languageCode);
+            this.languageCode = InteropConverters.PtrToStringUTF8(stateChangeConverted.languageCode);
             this.asyncIdentifier = null;
             if (stateChangeConverted.asyncIdentifier != IntPtr.Zero)
             {
@@ -1200,23 +1201,23 @@ namespace PartyCSharpSDK
         {
             Interop.PARTY_CHAT_TEXT_RECEIVED_STATE_CHANGE stateChangeConverted = stateChange.chatTextReceived;
             this.senderChatControl = new PARTY_CHAT_CONTROL_HANDLE(stateChangeConverted.senderChatControl);
-            this.receiverChatControls = Converters.PtrToClassArray<PARTY_CHAT_CONTROL_HANDLE, Interop.PARTY_CHAT_CONTROL_HANDLE>(
+            this.receiverChatControls = InteropConverters.PtrToClassArray<PARTY_CHAT_CONTROL_HANDLE, Interop.PARTY_CHAT_CONTROL_HANDLE>(
                 stateChangeConverted.receiverChatControls,
                 stateChangeConverted.receiverChatControlCount,
                 (x) => new PARTY_CHAT_CONTROL_HANDLE(x));
-            this.languageCode = Converters.PtrToStringUTF8(stateChangeConverted.languageCode);
-            this.chatText = Converters.PtrToStringUTF8(stateChangeConverted.chatText);
+            this.languageCode = InteropConverters.PtrToStringUTF8(stateChangeConverted.languageCode);
+            this.chatText = InteropConverters.PtrToStringUTF8(stateChangeConverted.chatText);
             this.data = new Byte[stateChangeConverted.dataSize];
             if (stateChangeConverted.dataSize > 0)
             {
                 Marshal.Copy(stateChangeConverted.data, this.data, 0, (int)stateChangeConverted.dataSize);
             }
-            this.translations = Converters.PtrToClassArray<PARTY_TRANSLATION, Interop.PARTY_TRANSLATION>(
+            this.translations = InteropConverters.PtrToClassArray<PARTY_TRANSLATION, Interop.PARTY_TRANSLATION>(
                 stateChangeConverted.translations,
                 stateChangeConverted.translationCount,
                 (x) => new PARTY_TRANSLATION(x));
             this.options = stateChangeConverted.options;
-            this.originalChatText = Converters.PtrToStringUTF8(stateChangeConverted.originalChatText);
+            this.originalChatText = InteropConverters.PtrToStringUTF8(stateChangeConverted.originalChatText);
             this.errorDetail = stateChangeConverted.errorDetail;
         }
 
@@ -1296,7 +1297,7 @@ namespace PartyCSharpSDK
             this.errorDetail = stateChangeConverted.errorDetail;
             this.localChatControl = new PARTY_CHAT_CONTROL_HANDLE(stateChangeConverted.localChatControl);
             this.type = stateChangeConverted.type;
-            this.profileIdentifier = Converters.PtrToStringUTF8(stateChangeConverted.profileIdentifier);
+            this.profileIdentifier = InteropConverters.PtrToStringUTF8(stateChangeConverted.profileIdentifier);
             this.asyncIdentifier = null;
             if (stateChangeConverted.asyncIdentifier != IntPtr.Zero)
             {
@@ -1351,7 +1352,7 @@ namespace PartyCSharpSDK
             this.result = stateChangeConverted.result;
             this.errorDetail = stateChangeConverted.errorDetail;
             this.senderChatControl = new PARTY_CHAT_CONTROL_HANDLE(stateChangeConverted.senderChatControl);
-            this.receiverChatControls = Converters.PtrToClassListFromPool<PARTY_CHAT_CONTROL_HANDLE, Interop.PARTY_CHAT_CONTROL_HANDLE>(
+            this.receiverChatControls = InteropConverters.PtrToClassListFromPool<PARTY_CHAT_CONTROL_HANDLE, Interop.PARTY_CHAT_CONTROL_HANDLE>(
                 stateChangeConverted.receiverChatControls,
                 stateChangeConverted.receiverChatControlCount,
                 (x) => new PARTY_CHAT_CONTROL_HANDLE(x),
@@ -1359,10 +1360,10 @@ namespace PartyCSharpSDK
             this.sourceType = stateChangeConverted.sourceType;
             // Failed transcriptions can contain unset string pointers in some Party builds.
             bool succeeded = this.result == PARTY_STATE_CHANGE_RESULT.PARTY_STATE_CHANGE_RESULT_SUCCEEDED;
-            this.languageCode = succeeded ? Converters.PtrToStringUTF8(stateChangeConverted.languageCode) : String.Empty;
-            this.transcription = succeeded ? Converters.PtrToStringUTF8(stateChangeConverted.transcription) : String.Empty;
+            this.languageCode = succeeded ? InteropConverters.PtrToStringUTF8(stateChangeConverted.languageCode) : String.Empty;
+            this.transcription = succeeded ? InteropConverters.PtrToStringUTF8(stateChangeConverted.transcription) : String.Empty;
             this.type = stateChangeConverted.type;
-            this.translations = Converters.PtrToClassListFromPool<PARTY_TRANSLATION, Interop.PARTY_TRANSLATION>(
+            this.translations = InteropConverters.PtrToClassListFromPool<PARTY_TRANSLATION, Interop.PARTY_TRANSLATION>(
                 stateChangeConverted.translations,
                 stateChangeConverted.translationCount,
                 (x) => new PARTY_TRANSLATION(x),
@@ -1400,7 +1401,7 @@ namespace PartyCSharpSDK
             this.errorDetail = stateChangeConverted.errorDetail;
             this.localChatControl = new PARTY_CHAT_CONTROL_HANDLE(stateChangeConverted.localChatControl);
             this.type = stateChangeConverted.type;
-            this.textToSynthesize = Converters.PtrToStringUTF8(stateChangeConverted.textToSynthesize);
+            this.textToSynthesize = InteropConverters.PtrToStringUTF8(stateChangeConverted.textToSynthesize);
             this.asyncIdentifier = null;
             if (stateChangeConverted.asyncIdentifier != IntPtr.Zero)
             {

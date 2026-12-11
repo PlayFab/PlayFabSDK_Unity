@@ -1,5 +1,6 @@
 ﻿using System;
 using PartyCSharpSDK.Interop;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyCSharpSDK
 {
@@ -9,9 +10,9 @@ namespace PartyCSharpSDK
         {
             this.result = interopStruct.result;
             this.errorDetail = interopStruct.errorDetail;
-            this.languageCode = Converters.PtrToStringUTF8(interopStruct.languageCode);
+            this.languageCode = InteropConverters.PtrToStringUTF8(interopStruct.languageCode);
             this.options = interopStruct.options;
-            this.translation = Converters.PtrToStringUTF8(interopStruct.translation);
+            this.translation = InteropConverters.PtrToStringUTF8(interopStruct.translation);
         }
 
         public PARTY_STATE_CHANGE_RESULT result { get; }

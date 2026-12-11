@@ -1,3 +1,5 @@
+using PlayFab.InteropWrapper.Shared;
+
 /*
  * PlayFab Unity SDK
  *
@@ -32,7 +34,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
         public string IncludeXboxFriendsToken { get; set; }
 
-        internal unsafe Interop.Multiplayer.PFLobbySearchFriendsFilter* ToPointer(DisposableCollection disposableCollection)
+        internal unsafe Interop.Multiplayer.PFLobbySearchFriendsFilter* ToPointer(InteropDisposableCollection disposableCollection)
         {
             Interop.Multiplayer.PFLobbySearchFriendsFilter interopPtr = new Interop.Multiplayer.PFLobbySearchFriendsFilter();
 
@@ -40,11 +42,11 @@ namespace PlayFab.InteropWrapper.Multiplayer
             interopPtr.includeFacebookFriends = this.IncludeFacebookFriends ? (byte)1 : (byte)0;
             if (!string.IsNullOrEmpty(this.IncludeXboxFriendsToken))
             {
-                UTF8StringPtr includeXboxFriendsTokenPtr = new UTF8StringPtr(this.IncludeXboxFriendsToken, disposableCollection);
+                InteropUTF8StringPtr includeXboxFriendsTokenPtr = new InteropUTF8StringPtr(this.IncludeXboxFriendsToken, disposableCollection);
                 interopPtr.includeXboxFriendsToken = includeXboxFriendsTokenPtr.Pointer;
             }
 
-            return (Interop.Multiplayer.PFLobbySearchFriendsFilter*)Converters.StructToPtr<Interop.Multiplayer.PFLobbySearchFriendsFilter>(interopPtr, disposableCollection);
+            return (Interop.Multiplayer.PFLobbySearchFriendsFilter*)InteropConverters.StructToPtr<Interop.Multiplayer.PFLobbySearchFriendsFilter>(interopPtr, disposableCollection);
         }
     }
 }

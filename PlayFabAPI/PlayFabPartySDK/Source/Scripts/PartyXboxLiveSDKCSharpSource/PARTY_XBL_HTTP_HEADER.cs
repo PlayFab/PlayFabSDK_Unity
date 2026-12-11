@@ -1,6 +1,7 @@
 ﻿using System;
 using PartyXBLCSharpSDK.Interop;
 using PartyCSharpSDK;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyXBLCSharpSDK
 {
@@ -8,8 +9,8 @@ namespace PartyXBLCSharpSDK
     {
         internal PARTY_XBL_HTTP_HEADER(Interop.PARTY_XBL_HTTP_HEADER interopStruct)
         {
-            this.name = Converters.PtrToStringUTF8(interopStruct.name);
-            this.value = Converters.PtrToStringUTF8(interopStruct.value);
+            this.name = InteropConverters.PtrToStringUTF8(interopStruct.name);
+            this.value = InteropConverters.PtrToStringUTF8(interopStruct.value);
         }
 
         public string name { get; }

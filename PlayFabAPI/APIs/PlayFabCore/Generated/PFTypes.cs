@@ -1373,6 +1373,12 @@ namespace PlayFab
     public struct PFUserPsnInfo
     {
         /// <summary>
+        /// (Optional) Id of the PlayStation :tm: Network issuer environment this account is keyed under. Supply
+        /// this value as IssuerId when looking the account up.
+        /// </summary>
+        public int? IssuerId;
+
+        /// <summary>
         /// (Optional) PlayStation :tm: Network account ID.
         /// </summary>
         public string? PsnAccountId;
@@ -1382,18 +1388,33 @@ namespace PlayFab
         /// </summary>
         public string? PsnOnlineId;
 
+        /// <summary>
+        /// (Optional) PlayStation :tm: Network sandbox ID.
+        /// </summary>
+        public string? PsnSandboxId;
+
         internal unsafe PFUserPsnInfo(Interop.PFUserPsnInfo interop)
         {
+
+            IssuerId = (interop.issuerId == null) ? null : *interop.issuerId;
 
             PsnAccountId = (interop.psnAccountId == null) ? null : InteropWrapper.WrapperHelpers.InteropToString(interop.psnAccountId);
 
             PsnOnlineId = (interop.psnOnlineId == null) ? null : InteropWrapper.WrapperHelpers.InteropToString(interop.psnOnlineId);
+
+            PsnSandboxId = (interop.psnSandboxId == null) ? null : InteropWrapper.WrapperHelpers.InteropToString(interop.psnSandboxId);
 
         }
 
         internal unsafe static void ToInterop(PFUserPsnInfo self, Interop.PFUserPsnInfo* interop, InteropWrapper.DisposableBuffer buffer)
         {
             *interop = default;
+
+            if (self.IssuerId != null)
+            {
+                interop->issuerId = (int*)buffer.AddBuffer(sizeof(int));
+                *interop->issuerId = self.IssuerId.Value;
+            }
 
             if (self.PsnAccountId != null)
             {
@@ -1403,6 +1424,11 @@ namespace PlayFab
             if (self.PsnOnlineId != null)
             {
                 InteropWrapper.WrapperHelpers.StringToInterop(self.PsnOnlineId, &interop->psnOnlineId, buffer);
+            }
+
+            if (self.PsnSandboxId != null)
+            {
+                InteropWrapper.WrapperHelpers.StringToInterop(self.PsnSandboxId, &interop->psnSandboxId, buffer);
             }
 
         }

@@ -27,27 +27,28 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using PlayFab.InteropWrapper.Shared;
 
     public class PFMatchmakingMatchDetails
     {
         internal unsafe PFMatchmakingMatchDetails(Interop.Multiplayer.PFMatchmakingMatchDetails* interopStruct)
         {
-            this.MatchId = Converters.PtrToStringUTF8((IntPtr)interopStruct->matchId);
+            this.MatchId = InteropConverters.PtrToStringUTF8((IntPtr)interopStruct->matchId);
             this.Members = new PFMatchmakingMatchMember[interopStruct->memberCount];
             for (int i = 0; i < interopStruct->memberCount; i++)
             {
                 this.Members[i] = new PFMatchmakingMatchMember();
                 this.Members[i].EntityKey = new PFEntityKey()
                 {
-                    Id = Converters.PtrToStringUTF8((IntPtr)interopStruct->members[i].entityKey.id),
-                    Type = Converters.PtrToStringUTF8((IntPtr)interopStruct->members[i].entityKey.type)
+                    Id = InteropConverters.PtrToStringUTF8((IntPtr)interopStruct->members[i].entityKey.id),
+                    Type = InteropConverters.PtrToStringUTF8((IntPtr)interopStruct->members[i].entityKey.type)
                 };
-                this.Members[i].TeamId = Converters.PtrToStringUTF8((IntPtr)interopStruct->members[i].teamId);
-                this.Members[i].Attributes = Converters.PtrToStringUTF8((IntPtr)interopStruct->members[i].attributes);
+                this.Members[i].TeamId = InteropConverters.PtrToStringUTF8((IntPtr)interopStruct->members[i].teamId);
+                this.Members[i].Attributes = InteropConverters.PtrToStringUTF8((IntPtr)interopStruct->members[i].attributes);
             }
 
-            this.RegionPreferences = Converters.StringPtrToArray(interopStruct->regionPreferences, interopStruct->regionPreferenceCount);
-            this.LobbyArrangementString = Converters.PtrToStringUTF8((IntPtr)interopStruct->lobbyArrangementString);
+            this.RegionPreferences = InteropConverters.StringPtrToArray(interopStruct->regionPreferences, interopStruct->regionPreferenceCount);
+            this.LobbyArrangementString = InteropConverters.PtrToStringUTF8((IntPtr)interopStruct->lobbyArrangementString);
             if (interopStruct->serverDetails != null)
             {
                 this.ServerDetails = new PFMultiplayerServerDetails(interopStruct->serverDetails);

@@ -59,18 +59,6 @@ namespace PlayFab.Interop
 
         [DllImport(PlayFabServicesLibName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("HRESULT")]
-        public static extern int PFSegmentsServerGetPlayersInSegmentAsync([NativeTypeName("PFEntityHandle")] IntPtr titleEntityHandle, [NativeTypeName("const PFSegmentsGetPlayersInSegmentRequest *")] PFSegmentsGetPlayersInSegmentRequest* request, XAsyncBlock* async);
-
-        [DllImport(PlayFabServicesLibName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        [return: NativeTypeName("HRESULT")]
-        public static extern int PFSegmentsServerGetPlayersInSegmentGetResultSize(XAsyncBlock* async, [NativeTypeName("size_t *")] ulong* bufferSize);
-
-        [DllImport(PlayFabServicesLibName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        [return: NativeTypeName("HRESULT")]
-        public static extern int PFSegmentsServerGetPlayersInSegmentGetResult(XAsyncBlock* async, [NativeTypeName("size_t")] ulong bufferSize, void* buffer, PFSegmentsGetPlayersInSegmentResult** result, [NativeTypeName("size_t *")] ulong* bufferUsed);
-
-        [DllImport(PlayFabServicesLibName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-        [return: NativeTypeName("HRESULT")]
         public static extern int PFSegmentsServerGetPlayerTagsAsync([NativeTypeName("PFEntityHandle")] IntPtr titleEntityHandle, [NativeTypeName("const PFSegmentsGetPlayerTagsRequest *")] PFSegmentsGetPlayerTagsRequest* request, XAsyncBlock* async);
 
         [DllImport(PlayFabServicesLibName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]

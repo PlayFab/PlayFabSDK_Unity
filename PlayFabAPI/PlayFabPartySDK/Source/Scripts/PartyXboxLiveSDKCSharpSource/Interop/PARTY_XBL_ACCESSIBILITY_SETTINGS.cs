@@ -1,6 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 using PartyCSharpSDK;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyXBLCSharpSDK.Interop
 {
@@ -19,7 +20,7 @@ namespace PartyXBLCSharpSDK.Interop
         private unsafe fixed Byte languageCode[85]; // char languageCode[85]
         internal readonly PARTY_GENDER gender;
 
-        internal string GetLanguageCode() { unsafe { fixed (Byte* ptr = this.languageCode) { return Converters.BytePointerToString(ptr, 85); } } }
+        internal string GetLanguageCode() { unsafe { fixed (Byte* ptr = this.languageCode) { return InteropConverters.BytePointerToString(ptr, 85); } } }
 
         internal PARTY_XBL_ACCESSIBILITY_SETTINGS(PartyXBLCSharpSDK.PARTY_XBL_ACCESSIBILITY_SETTINGS publicObject)
         {
@@ -29,7 +30,7 @@ namespace PartyXBLCSharpSDK.Interop
             {
                 fixed (Byte* ptr = this.languageCode)
                 {
-                    Converters.StringToNullTerminatedUTF8FixedPointer(publicObject.LanguageCode, ptr, 85);
+                    InteropConverters.StringToNullTerminatedUTF8FixedPointer(publicObject.LanguageCode, ptr, 85);
                 }
             }
             this.gender = publicObject.Gender;

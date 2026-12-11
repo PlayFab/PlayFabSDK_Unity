@@ -13,7 +13,7 @@ For most title flows that use PlayFab Services:
 | 2 | Call `PFCore.CreateServiceConfig(endpoint, titleId)` | `PFServiceConfig` |
 | 3 | Call a login method such as `AuthenticationLoginWithCustomIDAsync` | `PFPlayerEntity` |
 | 4 | Call service APIs on `PFPlayerEntity`, `PFTitleEntity`, or other entity types | `PFResult<T>` |
-| 5 | Dispose handles, call `PFServices.UninitializeAsync()`, then uninitialize XGameRuntime | Cleanup |
+| 5 | Dispose handles, call `PFServices.UninitializeAsync()`, then on Windows/GDK uninitialize XGameRuntime | Cleanup |
 
 Game Save-only flows can initialize Core with `PFCore.Initialize()` and later call `PFCore.UninitializeAsync()`, but Services flows should use `PFServices.Initialize()`.
 

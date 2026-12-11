@@ -1,3 +1,5 @@
+using PlayFab.InteropWrapper.Shared;
+
 /*
  * PlayFab Unity SDK
  *
@@ -34,7 +36,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
         public uint? ClientSearchResultCount { get; set; }
 
-        internal unsafe Interop.Multiplayer.PFLobbySearchConfiguration* ToPointer(DisposableCollection disposableCollection)
+        internal unsafe Interop.Multiplayer.PFLobbySearchConfiguration* ToPointer(InteropDisposableCollection disposableCollection)
         {
             Interop.Multiplayer.PFLobbySearchConfiguration interopPtr = new Interop.Multiplayer.PFLobbySearchConfiguration();
 
@@ -49,7 +51,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
             if (!string.IsNullOrEmpty(this.FilterString))
             {
-                UTF8StringPtr filterStringPtr = new UTF8StringPtr(this.FilterString, disposableCollection);
+                InteropUTF8StringPtr filterStringPtr = new InteropUTF8StringPtr(this.FilterString, disposableCollection);
                 interopPtr.filterString = filterStringPtr.Pointer;
             }
             else
@@ -59,7 +61,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
             if (!string.IsNullOrEmpty(this.SortString))
             {
-                UTF8StringPtr sortStringPtr = new UTF8StringPtr(this.SortString, disposableCollection);
+                InteropUTF8StringPtr sortStringPtr = new InteropUTF8StringPtr(this.SortString, disposableCollection);
                 interopPtr.sortString = sortStringPtr.Pointer;
             }
             else
@@ -69,14 +71,14 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
             if (this.ClientSearchResultCount.HasValue)
             {
-                interopPtr.clientSearchResultCount = (uint*)Converters.StructToPtr<uint>(this.ClientSearchResultCount.Value, disposableCollection);
+                interopPtr.clientSearchResultCount = (uint*)InteropConverters.StructToPtr<uint>(this.ClientSearchResultCount.Value, disposableCollection);
             }
             else
             {
                 interopPtr.clientSearchResultCount = null;
             }            
 
-            return (Interop.Multiplayer.PFLobbySearchConfiguration*)Converters.StructToPtr<Interop.Multiplayer.PFLobbySearchConfiguration>(interopPtr, disposableCollection);
+            return (Interop.Multiplayer.PFLobbySearchConfiguration*)InteropConverters.StructToPtr<Interop.Multiplayer.PFLobbySearchConfiguration>(interopPtr, disposableCollection);
         }
     }
 }

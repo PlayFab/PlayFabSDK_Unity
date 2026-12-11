@@ -16,5 +16,7 @@ namespace PlayFab.Interop
 
         [NativeTypeName("uint32_t")]
         public uint entitiesCount;
+
+        public byte includeStatistics;
     }
 }

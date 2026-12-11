@@ -31,5 +31,14 @@ namespace PlayFab.Interop
 
         [NativeTypeName("#define E_PF_GAMESAVE_DISK_FULL MAKE_E_HC(0x7008L)")]
         public const int E_PF_GAMESAVE_DISK_FULL = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x7008))));
+
+        [NativeTypeName("#define E_PF_GAMESAVE_OPERATION_IN_PROGRESS MAKE_E_HC(0x7009L)")]
+        public const int E_PF_GAMESAVE_OPERATION_IN_PROGRESS = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x7009))));
+
+        [NativeTypeName("#define E_PF_GAMESAVE_LOCAL_FILE_UNAVAILABLE MAKE_E_HC(0x700AL)")]
+        public const int E_PF_GAMESAVE_LOCAL_FILE_UNAVAILABLE = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x700A))));
+
+        [NativeTypeName("#define PF_GAMESAVE_MAX_SHORT_SAVE_DESCRIPTION_LENGTH 768")]
+        public const int PF_GAMESAVE_MAX_SHORT_SAVE_DESCRIPTION_LENGTH = 768;
     }
 }

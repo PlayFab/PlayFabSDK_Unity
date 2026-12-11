@@ -126,13 +126,6 @@ if (-not (Test-NpmAvailable)) {
     exit 1
 }
 
-### File copy for submodule contents to final package locations
-# $filePairs = @(
-#     @{ Source = ""; Destination = "" },
-#     @{ Source = ""; Destination = "" }
-# )
-# Copy-FilePairs -FilePairs $filePairs
-
 # Run npm pack
 Write-Host "Running npm pack..." -ForegroundColor DarkYellow
 try {

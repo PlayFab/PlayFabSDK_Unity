@@ -29,6 +29,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System.Linq;
     using System.Runtime.InteropServices;
     using PlayFab.Interop.Multiplayer;
+    using PlayFab.InteropWrapper.Shared;
 
     public class PFLobbyDataUpdate
     {
@@ -42,12 +43,12 @@ namespace PlayFab.InteropWrapper.Multiplayer
             this.NewOwner = interopStruct.newOwner == null
                 ? default
                 : new PFEntityKey(*interopStruct.newOwner);
-            this.MaxMemberCount = Converters.PtrToStruct<uint>((IntPtr)interopStruct.maxMemberCount);
-            this.AccessPolicy = Converters.PtrToStruct<PlayFab.Multiplayer.LobbyAccessPolicy>((IntPtr)interopStruct.accessPolicy);
-            this.MembershipLock = Converters.PtrToStruct<PlayFab.Multiplayer.LobbyMembershipLock>((IntPtr)interopStruct.membershipLock);
+            this.MaxMemberCount = InteropConverters.PtrToStruct<uint>((IntPtr)interopStruct.maxMemberCount);
+            this.AccessPolicy = InteropConverters.PtrToStruct<PlayFab.Multiplayer.LobbyAccessPolicy>((IntPtr)interopStruct.accessPolicy);
+            this.MembershipLock = InteropConverters.PtrToStruct<PlayFab.Multiplayer.LobbyMembershipLock>((IntPtr)interopStruct.membershipLock);
 
-            string[] lobbyPropertyKeys = Converters.StringPtrToArray(interopStruct.lobbyPropertyKeys, interopStruct.lobbyPropertyCount);
-            string[] lobbyPropertyValues = Converters.StringPtrToArray(interopStruct.lobbyPropertyValues, interopStruct.lobbyPropertyCount);
+            string[] lobbyPropertyKeys = InteropConverters.StringPtrToArray(interopStruct.lobbyPropertyKeys, interopStruct.lobbyPropertyCount);
+            string[] lobbyPropertyValues = InteropConverters.StringPtrToArray(interopStruct.lobbyPropertyValues, interopStruct.lobbyPropertyCount);
             if (lobbyPropertyKeys.Length == lobbyPropertyValues.Length)
             {
                 this.LobbyProperties = Enumerable.Range(0, lobbyPropertyKeys.Length).ToDictionary(
@@ -72,7 +73,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
         public IDictionary<string, string> LobbyProperties { get; set; }
 
-        internal unsafe Interop.Multiplayer.PFLobbyDataUpdate* ToPointer(DisposableCollection disposableCollection)
+        internal unsafe Interop.Multiplayer.PFLobbyDataUpdate* ToPointer(InteropDisposableCollection disposableCollection)
         {
             Interop.Multiplayer.PFLobbyDataUpdate interopPtr = new Interop.Multiplayer.PFLobbyDataUpdate();
 
@@ -83,20 +84,20 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 interopPtr.newOwner = (Interop.PFEntityKey*)disposableBuffer.AddBuffer(sizeof(Interop.PFEntityKey));
                 PFEntityKey.ToInterop(this.NewOwner, interopPtr.newOwner, disposableBuffer);
             }
-            interopPtr.maxMemberCount = this.MaxMemberCount.HasValue ? (uint*)Converters.StructToPtr<uint>(this.MaxMemberCount.Value, disposableCollection) : null;
-            interopPtr.accessPolicy = this.AccessPolicy.HasValue ? (Interop.Multiplayer.PFLobbyAccessPolicy*)Converters.StructToPtr<Interop.Multiplayer.PFLobbyAccessPolicy>((Interop.Multiplayer.PFLobbyAccessPolicy)this.AccessPolicy.Value, disposableCollection) : null;
-            interopPtr.membershipLock = this.MembershipLock.HasValue ? (Interop.Multiplayer.PFLobbyMembershipLock*)Converters.StructToPtr<Interop.Multiplayer.PFLobbyMembershipLock>((Interop.Multiplayer.PFLobbyMembershipLock)this.MembershipLock.Value, disposableCollection) : null;
+            interopPtr.maxMemberCount = this.MaxMemberCount.HasValue ? (uint*)InteropConverters.StructToPtr<uint>(this.MaxMemberCount.Value, disposableCollection) : null;
+            interopPtr.accessPolicy = this.AccessPolicy.HasValue ? (Interop.Multiplayer.PFLobbyAccessPolicy*)InteropConverters.StructToPtr<Interop.Multiplayer.PFLobbyAccessPolicy>((Interop.Multiplayer.PFLobbyAccessPolicy)this.AccessPolicy.Value, disposableCollection) : null;
+            interopPtr.membershipLock = this.MembershipLock.HasValue ? (Interop.Multiplayer.PFLobbyMembershipLock*)InteropConverters.StructToPtr<Interop.Multiplayer.PFLobbyMembershipLock>((Interop.Multiplayer.PFLobbyMembershipLock)this.MembershipLock.Value, disposableCollection) : null;
 
-            SizeT count;
+            InteropSizeT count;
             interopPtr.searchPropertyCount = this.SearchProperties != null ? Convert.ToUInt32(this.SearchProperties.Count) : 0;
-            interopPtr.searchPropertyKeys = interopPtr.searchPropertyCount > 0 ? (sbyte**)Converters.StringArrayToUTF8StringArray(this.SearchProperties.Keys.ToArray(), disposableCollection, out count) : null;
-            interopPtr.searchPropertyValues = interopPtr.searchPropertyCount > 0 ? (sbyte**)Converters.StringArrayToUTF8StringArray(this.SearchProperties.Values.ToArray(), disposableCollection, out count) : null;
+            interopPtr.searchPropertyKeys = interopPtr.searchPropertyCount > 0 ? (sbyte**)InteropConverters.StringArrayToUTF8StringArray(this.SearchProperties.Keys.ToArray(), disposableCollection, out count) : null;
+            interopPtr.searchPropertyValues = interopPtr.searchPropertyCount > 0 ? (sbyte**)InteropConverters.StringArrayToUTF8StringArray(this.SearchProperties.Values.ToArray(), disposableCollection, out count) : null;
 
             interopPtr.lobbyPropertyCount = this.LobbyProperties != null ? Convert.ToUInt32(this.LobbyProperties.Count) : 0;
-            interopPtr.lobbyPropertyKeys = interopPtr.lobbyPropertyCount > 0 ? (sbyte**)Converters.StringArrayToUTF8StringArray(this.LobbyProperties.Keys.ToArray(), disposableCollection, out count) : null;
-            interopPtr.lobbyPropertyValues = interopPtr.lobbyPropertyCount > 0 ? (sbyte**)Converters.StringArrayToUTF8StringArray(this.LobbyProperties.Values.ToArray(), disposableCollection, out count) : null;
+            interopPtr.lobbyPropertyKeys = interopPtr.lobbyPropertyCount > 0 ? (sbyte**)InteropConverters.StringArrayToUTF8StringArray(this.LobbyProperties.Keys.ToArray(), disposableCollection, out count) : null;
+            interopPtr.lobbyPropertyValues = interopPtr.lobbyPropertyCount > 0 ? (sbyte**)InteropConverters.StringArrayToUTF8StringArray(this.LobbyProperties.Values.ToArray(), disposableCollection, out count) : null;
 
-            return (Interop.Multiplayer.PFLobbyDataUpdate*)Converters.StructToPtr<Interop.Multiplayer.PFLobbyDataUpdate>(interopPtr, disposableCollection);
+            return (Interop.Multiplayer.PFLobbyDataUpdate*)InteropConverters.StructToPtr<Interop.Multiplayer.PFLobbyDataUpdate>(interopPtr, disposableCollection);
         }
     }
 }

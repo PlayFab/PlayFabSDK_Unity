@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyCSharpSDK.Interop
 {
@@ -16,8 +17,8 @@ namespace PartyCSharpSDK.Interop
         private unsafe fixed Byte regionName[PartyConstants.c_maxRegionNameStringLength + 1]; // char regionName[PartyConstants.c_maxRegionNameStringLength + 1]
         private unsafe fixed Byte opaqueConnectionInformation[PartyConstants.c_opaqueConnectionInformationByteCount];
 
-        internal string GetNetworkIdentifier() { unsafe { fixed (Byte* ptr = this.networkIdentifier) { return Converters.BytePointerToString(ptr, PartyConstants.c_networkIdentifierStringLength + 1); } } }
-        internal string GetRegionName() { unsafe { fixed (Byte* ptr = this.regionName) { return Converters.BytePointerToString(ptr, PartyConstants.c_maxRegionNameStringLength + 1); } } }
+        internal string GetNetworkIdentifier() { unsafe { fixed (Byte* ptr = this.networkIdentifier) { return InteropConverters.BytePointerToString(ptr, PartyConstants.c_networkIdentifierStringLength + 1); } } }
+        internal string GetRegionName() { unsafe { fixed (Byte* ptr = this.regionName) { return InteropConverters.BytePointerToString(ptr, PartyConstants.c_maxRegionNameStringLength + 1); } } }
         internal Byte[] GetOpaqueConnectionInformation()
         {
             unsafe
@@ -37,14 +38,14 @@ namespace PartyCSharpSDK.Interop
             {
                 fixed (Byte* ptr = this.networkIdentifier)
                 {
-                    Converters.StringToNullTerminatedUTF8FixedPointer(publicObject.NetworkIdentifier, ptr, PartyConstants.c_networkIdentifierStringLength + 1);
+                    InteropConverters.StringToNullTerminatedUTF8FixedPointer(publicObject.NetworkIdentifier, ptr, PartyConstants.c_networkIdentifierStringLength + 1);
                 }
             }
             unsafe
             {
                 fixed (Byte* ptr = this.regionName)
                 {
-                    Converters.StringToNullTerminatedUTF8FixedPointer(publicObject.RegionName, ptr, PartyConstants.c_maxRegionNameStringLength + 1);
+                    InteropConverters.StringToNullTerminatedUTF8FixedPointer(publicObject.RegionName, ptr, PartyConstants.c_maxRegionNameStringLength + 1);
                 }
             }
             unsafe

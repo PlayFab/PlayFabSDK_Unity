@@ -30,6 +30,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System.Diagnostics;
     using System.Linq;
     using PlayFab.Interop.Multiplayer;
+    using PlayFab.InteropWrapper.Shared;
 
     public class PFLobbyStateChange
     {
@@ -383,15 +384,15 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 this.maxMembersUpdated = stateChangeConverted.maxMembersUpdated != 0;
                 this.accessPolicyUpdated = stateChangeConverted.accessPolicyUpdated != 0;
                 this.membershipLockUpdated = stateChangeConverted.membershipLockUpdated != 0;
-                this.updatedSearchPropertyKeys = Converters.StringPtrToArray(stateChangeConverted.updatedSearchPropertyKeys, stateChangeConverted.updatedSearchPropertyCount);
-                this.updatedLobbyPropertyKeys = Converters.StringPtrToArray(stateChangeConverted.updatedLobbyPropertyKeys, stateChangeConverted.updatedLobbyPropertyCount);
+                this.updatedSearchPropertyKeys = InteropConverters.StringPtrToArray(stateChangeConverted.updatedSearchPropertyKeys, stateChangeConverted.updatedSearchPropertyCount);
+                this.updatedLobbyPropertyKeys = InteropConverters.StringPtrToArray(stateChangeConverted.updatedLobbyPropertyKeys, stateChangeConverted.updatedLobbyPropertyCount);
                 this.memberUpdates = new PFLobbyMemberUpdateSummary[stateChangeConverted.memberUpdateCount];
                 for (int i = 0; i < stateChangeConverted.memberUpdateCount; i++)
                 {
                     this.memberUpdates[i] = new PFLobbyMemberUpdateSummary(stateChangeConverted.memberUpdates[i]);
                 }
                 this.serverUpdated = stateChangeConverted.serverUpdated != 0;
-                this.updatedServerPropertyKeys = Converters.StringPtrToArray(stateChangeConverted.updatedServerPropertyKeys, stateChangeConverted.updatedServerPropertyCount);
+                this.updatedServerPropertyKeys = InteropConverters.StringPtrToArray(stateChangeConverted.updatedServerPropertyKeys, stateChangeConverted.updatedServerPropertyCount);
                 this.serverConnectionStatusUpdated = stateChangeConverted.serverConnectionStatusUpdated != 0;
             }
         }
@@ -599,7 +600,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 this.listeningEntity = new PFEntityKey(listeningEntity);
                 Interop.PFEntityKey invitingEntity = stateChangeConverted.invitingEntity;
                 this.invitingEntity = new PFEntityKey(invitingEntity);
-                this.connectionString = Converters.PtrToStringUTF8(stateChangeConverted.connectionString);
+                this.connectionString = InteropConverters.PtrToStringUTF8(stateChangeConverted.connectionString);
             }
         }
 
@@ -689,7 +690,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 #endif
                 this.result = stateChangeConverted.result;
                 this.lobby = new PFLobbyHandle(stateChangeConverted.lobby);
-                this.lobbyId = Converters.PtrToStringUTF8(stateChangeConverted.lobbyId);
+                this.lobbyId = InteropConverters.PtrToStringUTF8(stateChangeConverted.lobbyId);
 
                 if (stateChangeConverted.asyncContext != null)
                 {

@@ -18,6 +18,8 @@
         /// </summary>
         public const int InvalidArg = unchecked((int)0x80070057);
 
+        internal static readonly Func<int, bool> IsSuccess = SUCCEEDED;
+
         /// <summary>
         /// Generic test for success on any status value (non-negative numbers indicate success).
         /// </summary>

@@ -29,9 +29,12 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System.Runtime.InteropServices;
     using PlayFab.Interop.Multiplayer;
     using PlayFab.Multiplayer;
+    using PlayFab.InteropWrapper.Shared;
 
     public partial class PFMultiplayer
     {
+        private static readonly Dictionary<IntPtr, IntPtr> lobbyContextHandles = new Dictionary<IntPtr, IntPtr>();
+
         public static int PFLobbyGetLobbyId(
             PFLobbyHandle lobby,
             out string id)
@@ -50,7 +53,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                     &idPtr);
                 if (LobbyError.SUCCEEDED(err))
                 {
-                    id = Converters.PtrToStringUTF8(idPtr);
+                    id = InteropConverters.PtrToStringUTF8(idPtr);
                 }
 
                 return err;
@@ -185,7 +188,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                     &connectionStringPtr);
                 if (LobbyError.SUCCEEDED(err))
                 {
-                    connectionString = Converters.PtrToStringUTF8(connectionStringPtr);
+                    connectionString = InteropConverters.PtrToStringUTF8(connectionStringPtr);
                 }
 
                 return err;
@@ -236,7 +239,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 asyncId = GCHandle.ToIntPtr(GCHandle.Alloc(asyncIdentifier));
             }
 
-            using (var disposableCollection = new DisposableCollection())
+            using (var disposableCollection = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -273,7 +276,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
                 if (LobbyError.SUCCEEDED(err))
                 {
-                    keys = Converters.StringPtrToArray(keysPtr, propertyCount);
+                    keys = InteropConverters.StringPtrToArray(keysPtr, propertyCount);
                 }
                 else
                 {
@@ -299,7 +302,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
                 if (LobbyError.SUCCEEDED(err))
                 {
-                    keys = Converters.StringPtrToArray(keysPtr, propertyCount);
+                    keys = InteropConverters.StringPtrToArray(keysPtr, propertyCount);
                 }
                 else
                 {
@@ -315,7 +318,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
             PFEntityKey member,
             out string[] keys)
         {
-            using (var disposableCollection = new DisposableCollection())
+            using (var disposableCollection = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -334,7 +337,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
                     if (LobbyError.SUCCEEDED(err))
                     {
-                        keys = Converters.StringPtrToArray(keysPtr, propertyCount);
+                        keys = InteropConverters.StringPtrToArray(keysPtr, propertyCount);
                     }
                     else
                     {
@@ -359,9 +362,9 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
             unsafe
             {
-                using (var disposableCollection = new DisposableCollection())
+                using (var disposableCollection = new InteropDisposableCollection())
                 {
-                    UTF8StringPtr keyPtr = new UTF8StringPtr(key, disposableCollection);
+                    InteropUTF8StringPtr keyPtr = new InteropUTF8StringPtr(key, disposableCollection);
                     sbyte* valuePtr;
                     int err = Methods.PFLobbyGetSearchProperty(
                         lobby.InteropHandle,
@@ -369,7 +372,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                         &valuePtr);
                     if (LobbyError.SUCCEEDED(err))
                     {
-                        value = Converters.PtrToStringUTF8(valuePtr);
+                        value = InteropConverters.PtrToStringUTF8(valuePtr);
                     }
 
                     return err;
@@ -390,9 +393,9 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
             unsafe
             {
-                using (var disposableCollection = new DisposableCollection())
+                using (var disposableCollection = new InteropDisposableCollection())
                 {
-                    UTF8StringPtr keyPtr = new UTF8StringPtr(key, disposableCollection);
+                    InteropUTF8StringPtr keyPtr = new InteropUTF8StringPtr(key, disposableCollection);
                     sbyte* valuePtr;
                     int err = Methods.PFLobbyGetLobbyProperty(
                         lobby.InteropHandle,
@@ -400,7 +403,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                         &valuePtr);
                     if (LobbyError.SUCCEEDED(err))
                     {
-                        value = Converters.PtrToStringUTF8(valuePtr);
+                        value = InteropConverters.PtrToStringUTF8(valuePtr);
                     }
 
                     return err;
@@ -422,13 +425,13 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
             unsafe
             {
-                using (var disposableCollection = new DisposableCollection())
+                using (var disposableCollection = new InteropDisposableCollection())
                 {
                     Interop.PFEntityKey* interopEntityKey = stackalloc Interop.PFEntityKey[1];
                     InteropWrapper.DisposableBuffer disposableBuffer = new InteropWrapper.DisposableBuffer();
                     PFEntityKey.ToInterop(member, interopEntityKey, disposableBuffer);
                     disposableCollection.Add(disposableBuffer);
-                    UTF8StringPtr keyPtr = new UTF8StringPtr(key, disposableCollection);
+                    InteropUTF8StringPtr keyPtr = new InteropUTF8StringPtr(key, disposableCollection);
                     sbyte* valuePtr;
                     int err = Methods.PFLobbyGetMemberProperty(
                         lobby.InteropHandle,
@@ -437,7 +440,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                         &valuePtr);
                     if (LobbyError.SUCCEEDED(err))
                     {
-                        value = Converters.PtrToStringUTF8(valuePtr);
+                        value = InteropConverters.PtrToStringUTF8(valuePtr);
                     }
 
                     return err;
@@ -458,7 +461,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
             unsafe
             {
-                using (var disposableCollection = new DisposableCollection())
+                using (var disposableCollection = new InteropDisposableCollection())
                 {
                     Interop.PFEntityKey* interopEntityKey = stackalloc Interop.PFEntityKey[1];
                     InteropWrapper.DisposableBuffer disposableBuffer = new InteropWrapper.DisposableBuffer();
@@ -504,7 +507,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
             PFLobbyHandle lobby,
             out string[] keys)
         {
-            using (var disposableCollection = new DisposableCollection())
+            using (var disposableCollection = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -518,7 +521,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
                     if (LobbyError.SUCCEEDED(err))
                     {
-                        keys = Converters.StringPtrToArray(keysPtr, propertyCount);
+                        keys = InteropConverters.StringPtrToArray(keysPtr, propertyCount);
                     }
                     else
                     {
@@ -543,9 +546,9 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
             unsafe
             {
-                using (var disposableCollection = new DisposableCollection())
+                using (var disposableCollection = new InteropDisposableCollection())
                 {
-                    UTF8StringPtr keyPtr = new UTF8StringPtr(key, disposableCollection);
+                    InteropUTF8StringPtr keyPtr = new InteropUTF8StringPtr(key, disposableCollection);
                     sbyte* valuePtr;
                     int err = Methods.PFLobbyGetServerProperty(
                         lobby.InteropHandle,
@@ -553,7 +556,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                         &valuePtr);
                     if (LobbyError.SUCCEEDED(err))
                     {
-                        value = Converters.PtrToStringUTF8(valuePtr);
+                        value = InteropConverters.PtrToStringUTF8(valuePtr);
                     }
 
                     return err;
@@ -573,7 +576,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
             unsafe
             {
-                using (var disposableCollection = new DisposableCollection())
+                using (var disposableCollection = new InteropDisposableCollection())
                 {
                     Interop.Multiplayer.PFLobbyServerConnectionStatus connectionStatus;
                     int err = Methods.PFLobbyGetServerConnectionStatus(
@@ -603,7 +606,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 asyncId = GCHandle.ToIntPtr(GCHandle.Alloc(asyncIdentifier));
             }
 
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -655,11 +658,10 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 int err = Methods.PFLobbyGetCustomContext(lobby.InteropHandle, &contextPtr);
 
                 customContext = null;
-                if (contextPtr != null)
+                if (LobbyError.SUCCEEDED(err) && contextPtr != null)
                 {
                     var handle = GCHandle.FromIntPtr(new IntPtr(contextPtr));
                     customContext = handle.Target;
-                    handle.Free();
                 }
 
                 return err;
@@ -696,6 +698,15 @@ namespace PlayFab.InteropWrapper.Multiplayer
                             GCHandle contextGcHandle = GCHandle.FromIntPtr((IntPtr)contextPtrOld);
                             contextGcHandle.Free();
                         }
+
+                        if (contextPtr != IntPtr.Zero)
+                        {
+                            lobbyContextHandles[lobby.InteropHandleIntPtr] = contextPtr;
+                        }
+                        else
+                        {
+                            lobbyContextHandles.Remove(lobby.InteropHandleIntPtr);
+                        }
                     }
                     else
                     {
@@ -711,13 +722,23 @@ namespace PlayFab.InteropWrapper.Multiplayer
             }
         }
 
+        public static void PFLobbyFreeAllCustomContexts()
+        {
+            foreach (IntPtr contextPtr in lobbyContextHandles.Values)
+            {
+                GCHandle.FromIntPtr(contextPtr).Free();
+            }
+
+            lobbyContextHandles.Clear();
+        }
+
         public static int PFLobbySendInvite(
             PFLobbyHandle lobby,
             PFEntityHandle senderHandle,
             PFEntityKey invitee,
             object asyncContext)
         {
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 IntPtr asyncContextPtr = IntPtr.Zero;
                 if (asyncContext != null)

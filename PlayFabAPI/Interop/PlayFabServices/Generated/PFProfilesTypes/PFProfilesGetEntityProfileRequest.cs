@@ -13,5 +13,7 @@ namespace PlayFab.Interop
 
         [NativeTypeName("const PFEntityKey *")]
         public PFEntityKey* entity;
+
+        public byte includeStatistics;
     }
 }

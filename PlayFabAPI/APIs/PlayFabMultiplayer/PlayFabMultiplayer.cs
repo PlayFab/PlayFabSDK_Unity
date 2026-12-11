@@ -903,7 +903,6 @@ namespace PlayFab.Multiplayer
             IList<PFEntityKey> membersToMatchWith)
         {
             WriteInitUnityTelemetry(localUsers.FirstOrDefault().LocalUser);
-            var internalMembersToMatchWith = membersToMatchWith.ToList();
             var internalLocalUserHandles = localUsers.Select(x => x.LocalUser.InteropHandle).ToList();
             var localUserJsonAttributesList = localUsers.Select(x => x.LocalUserJsonAttributesJSON).ToList();
 
@@ -1180,8 +1179,10 @@ namespace PlayFab.Multiplayer
 
             LogInfo("PlayFabMultiplayer.Uninitialize");
             initStatus = PFMultiplayerInitStatus.CleanupStarted;
+            MatchmakingTicket.ClearMatchmakingTicketCache();
             int result = InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerUninitialize(multiplayerHandle);
             multiplayerHandle = null;
+            Lobby.ClearLobbyCache();
             initStatus = PFMultiplayerInitStatus.Uninitialized;
             Succeeded(result);
         }
@@ -1215,12 +1216,16 @@ namespace PlayFab.Multiplayer
                 return;
             }
 
+            InteropWrapper.Multiplayer.PFMultiplayerHandle batchHandle = multiplayerHandle;
             try
             {
                 foreach (InteropWrapper.Multiplayer.PFLobbyStateChange stateChange in lobbyStateChanges.StateChanges)
                 {
-                    // GC allocation fix: this runs for every state change. Check the level before building
-                    // the text, so no string and no boxed enum are made at the default level (Minimal).
+                    if (!ReferenceEquals(multiplayerHandle, batchHandle))
+                    {
+                        break;
+                    }
+
                     if (IsInfoLogEnabled())
                     {
                         LogInfo("Lobby State change: " + stateChange.StateChangeType.ToString());
@@ -1231,6 +1236,11 @@ namespace PlayFab.Multiplayer
                             {
                                 var stateChangeConverted = (InteropWrapper.Multiplayer.PFLobbyCreateAndJoinCompletedStateChange)stateChange;
                                 Succeeded(stateChangeConverted.result);
+                                if (!IsBatchActive(batchHandle))
+                                {
+                                    break;
+                                }
+
                                 OnLobbyCreateAndJoinCompleted?.Invoke(
                                     Lobby.GetLobbyUsingCache(stateChangeConverted.lobby),
                                     stateChangeConverted.result);
@@ -1241,6 +1251,11 @@ namespace PlayFab.Multiplayer
                             {
                                 var stateChangeConverted = (InteropWrapper.Multiplayer.PFLobbyJoinCompletedStateChange)stateChange;
                                 Succeeded(stateChangeConverted.result);
+                                if (!IsBatchActive(batchHandle))
+                                {
+                                    break;
+                                }
+
                                 OnLobbyJoinCompleted?.Invoke(Lobby.GetLobbyUsingCache(stateChangeConverted.lobby), stateChangeConverted.newMember, stateChangeConverted.result);
                                 break;
                             }
@@ -1256,6 +1271,11 @@ namespace PlayFab.Multiplayer
                             {
                                 var stateChangeConverted = (InteropWrapper.Multiplayer.PFLobbyAddMemberCompletedStateChange)stateChange;
                                 Succeeded(stateChangeConverted.result);
+                                if (!IsBatchActive(batchHandle))
+                                {
+                                    break;
+                                }
+
                                 OnAddMemberCompleted?.Invoke(Lobby.GetLobbyUsingCache(stateChangeConverted.lobby), stateChangeConverted.localUser, stateChangeConverted.result);
                                 break;
                             }
@@ -1299,6 +1319,11 @@ namespace PlayFab.Multiplayer
                             {
                                 var stateChangeConverted = (InteropWrapper.Multiplayer.PFLobbyPostUpdateCompletedStateChange)stateChange;
                                 Succeeded(stateChangeConverted.result);
+                                if (!IsBatchActive(batchHandle))
+                                {
+                                    break;
+                                }
+
                                 OnLobbyPostUpdateCompleted?.Invoke(
                                     Lobby.GetLobbyUsingCache(stateChangeConverted.lobby),
                                     stateChangeConverted.localUser,
@@ -1325,8 +1350,20 @@ namespace PlayFab.Multiplayer
                         case InteropWrapper.Multiplayer.PFLobbyStateChangeType.Disconnected:
                             {
                                 var stateChangeConverted = (InteropWrapper.Multiplayer.PFLobbyDisconnectedStateChange)stateChange;
-                                OnLobbyDisconnected?.Invoke(Lobby.GetLobbyUsingCache(stateChangeConverted.lobby));
-                                Lobby.ClearLobbyFromCache(stateChangeConverted.lobby);
+                                try
+                                {
+                                    OnLobbyDisconnected?.Invoke(Lobby.GetLobbyUsingCache(stateChangeConverted.lobby));
+                                }
+                                finally
+                                {
+                                    if (ReferenceEquals(multiplayerHandle, batchHandle))
+                                    {
+                                        InteropWrapper.Multiplayer.PFMultiplayer.PFLobbySetCustomContext(stateChangeConverted.lobby, null);
+                                    }
+
+                                    Lobby.ClearLobbyFromCache(stateChangeConverted.lobby);
+                                }
+
                                 break;
                             }
 
@@ -1334,6 +1371,11 @@ namespace PlayFab.Multiplayer
                             {
                                 var stateChangeConverted = (InteropWrapper.Multiplayer.PFLobbyArrangedJoinCompletedStateChange)stateChange;
                                 Succeeded(stateChangeConverted.result);
+                                if (!IsBatchActive(batchHandle))
+                                {
+                                    break;
+                                }
+
                                 OnLobbyJoinArrangedLobbyCompleted?.Invoke(
                                     Lobby.GetLobbyUsingCache(stateChangeConverted.lobby),
                                     stateChangeConverted.newMember,
@@ -1345,6 +1387,10 @@ namespace PlayFab.Multiplayer
                             {
                                 var stateChangeConverted = (InteropWrapper.Multiplayer.PFLobbyFindLobbiesCompletedStateChange)stateChange;
                                 Succeeded(stateChangeConverted.result);
+                                if (!IsBatchActive(batchHandle))
+                                {
+                                    break;
+                                }
 
                                 List<LobbySearchResult> searchResults = new List<LobbySearchResult>();
                                 foreach (var searchResult in stateChangeConverted.searchResults)
@@ -1384,6 +1430,10 @@ namespace PlayFab.Multiplayer
                             {
                                 var stateChangeConverted = (InteropWrapper.Multiplayer.PFLobbySendInviteCompletedStateChange)stateChange;
                                 Succeeded(stateChangeConverted.result);
+                                if (!IsBatchActive(batchHandle))
+                                {
+                                    break;
+                                }
 
                                 OnLobbySendInviteCompleted?.Invoke(
                                     Lobby.GetLobbyUsingCache(stateChangeConverted.lobby),
@@ -1395,13 +1445,25 @@ namespace PlayFab.Multiplayer
 
                         default:
                             {
-                                PlayFabMultiplayerServer.ProcessServerLobbyStateChanges(stateChange);
+                                PlayFabMultiplayerServer.ProcessServerLobbyStateChanges(stateChange, batchHandle);
                                 break;
                             }
                     }
                 }
             }
-            finally
+            catch
+            {
+                if (ReferenceEquals(multiplayerHandle, batchHandle))
+                {
+                    InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerFinishProcessingLobbyStateChanges(
+                        multiplayerHandle,
+                        lobbyStateChanges);
+                }
+
+                throw;
+            }
+
+            if (ReferenceEquals(multiplayerHandle, batchHandle))
             {
                 Succeeded(InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerFinishProcessingLobbyStateChanges(
                     multiplayerHandle,
@@ -1438,12 +1500,16 @@ namespace PlayFab.Multiplayer
                 return;
             }
 
+            InteropWrapper.Multiplayer.PFMultiplayerHandle batchHandle = multiplayerHandle;
             try
             {
                 foreach (InteropWrapper.Multiplayer.PFMatchmakingStateChange stateChange in matchmakingStateChanges.StateChanges)
                 {
-                    // GC allocation fix: this runs for every state change. Check the level before building
-                    // the text, so no string and no boxed enum are made at the default level (Minimal).
+                    if (!ReferenceEquals(multiplayerHandle, batchHandle))
+                    {
+                        break;
+                    }
+
                     if (IsInfoLogEnabled())
                     {
                         LogInfo("Matchmaking State change: " + stateChange.StateChangeType.ToString());
@@ -1462,24 +1528,50 @@ namespace PlayFab.Multiplayer
                             {
                                 var stateChangeConverted = (InteropWrapper.Multiplayer.PFMatchmakingTicketCompletedStateChange)stateChange;
 
-                                if (LobbyError.FAILED(stateChangeConverted.Result))
+                                try
                                 {
-                                    // Log error detail
-                                    LogError(stateChangeConverted.Result.ToString());
-                                    Succeeded(stateChangeConverted.Result);
+                                    if (LobbyError.FAILED(stateChangeConverted.Result))
+                                    {
+                                        // Log error detail
+                                        LogError(stateChangeConverted.Result.ToString());
+                                        Succeeded(stateChangeConverted.Result);
+                                        if (!IsBatchActive(batchHandle))
+                                        {
+                                            break;
+                                        }
+                                    }
+
+                                    OnMatchmakingTicketCompleted?.Invoke(MatchmakingTicket.GetMatchmakingTicketUsingCache(stateChangeConverted.Ticket), stateChangeConverted.Result);
+                                }
+                                finally
+                                {
+                                    MatchmakingTicket.ClearMatchmakingTicketFromCache(stateChangeConverted.Ticket);
+
+                                    // Done with ticket so destroy it now
+                                    if (ReferenceEquals(multiplayerHandle, batchHandle))
+                                    {
+                                        InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerDestroyMatchmakingTicket(multiplayerHandle, stateChangeConverted.Ticket);
+                                    }
                                 }
 
-                                OnMatchmakingTicketCompleted?.Invoke(MatchmakingTicket.GetMatchmakingTicketUsingCache(stateChangeConverted.Ticket), stateChangeConverted.Result);
-                                MatchmakingTicket.ClearMatchmakingTicketFromCache(stateChangeConverted.Ticket);
-
-                                // Done with ticket so destroy it now
-                                InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerDestroyMatchmakingTicket(multiplayerHandle, stateChangeConverted.Ticket);
                                 break;
                             }
                     }
                 }
             }
-            finally
+            catch
+            {
+                if (ReferenceEquals(multiplayerHandle, batchHandle))
+                {
+                    InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerFinishProcessingMatchmakingStateChanges(
+                        multiplayerHandle,
+                        matchmakingStateChanges);
+                }
+
+                throw;
+            }
+
+            if (ReferenceEquals(multiplayerHandle, batchHandle))
             {
                 Succeeded(InteropWrapper.Multiplayer.PFMultiplayer.PFMultiplayerFinishProcessingMatchmakingStateChanges(
                     multiplayerHandle,
@@ -1834,7 +1926,9 @@ namespace PlayFab.Multiplayer
                 }
             }
 
-            internal static void ProcessServerLobbyStateChanges(InteropWrapper.Multiplayer.PFLobbyStateChange stateChange)
+            internal static void ProcessServerLobbyStateChanges(
+                InteropWrapper.Multiplayer.PFLobbyStateChange stateChange,
+                InteropWrapper.Multiplayer.PFMultiplayerHandle batchHandle)
             {
                 switch (stateChange.StateChangeType)
                 {
@@ -1842,6 +1936,10 @@ namespace PlayFab.Multiplayer
                         {
                             var stateChangeConverted = (InteropWrapper.Multiplayer.PFLobbyCreateAndClaimServerLobbyCompletedStateChange)stateChange;
                             Succeeded(stateChangeConverted.result);
+                            if (!IsBatchActive(batchHandle))
+                            {
+                                break;
+                            }
 
                             OnServerLobbyCreateAndClaimCompleted?.Invoke(
                                 Lobby.GetLobbyUsingCache(stateChangeConverted.lobby),
@@ -1853,6 +1951,10 @@ namespace PlayFab.Multiplayer
                         {
                             var stateChangeConverted = (InteropWrapper.Multiplayer.PFLobbyClaimServerLobbyCompletedStateChange)stateChange;
                             Succeeded(stateChangeConverted.result);
+                            if (!IsBatchActive(batchHandle))
+                            {
+                                break;
+                            }
 
                             OnServerLobbyClaimCompleted?.Invoke(
                                 Lobby.GetLobbyUsingCache(stateChangeConverted.lobby),
@@ -1865,6 +1967,10 @@ namespace PlayFab.Multiplayer
                         {
                             var stateChangeConverted = (InteropWrapper.Multiplayer.PFLobbyServerPostUpdateCompletedStateChange)stateChange;
                             Succeeded(stateChangeConverted.result);
+                            if (!IsBatchActive(batchHandle))
+                            {
+                                break;
+                            }
 
                             OnServerLobbyPostUpdateCompleted?.Invoke(
                                 Lobby.GetLobbyUsingCache(stateChangeConverted.lobby),
@@ -1996,6 +2102,11 @@ namespace PlayFab.Multiplayer
             }
 
             return succeeded;
+        }
+
+        private static bool IsBatchActive(InteropWrapper.Multiplayer.PFMultiplayerHandle batchHandle)
+        {
+            return ReferenceEquals(multiplayerHandle, batchHandle);
         }
     }
 }

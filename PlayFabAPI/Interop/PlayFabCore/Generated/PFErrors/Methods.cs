@@ -1469,9 +1469,6 @@ namespace PlayFab.Interop
         [NativeTypeName("#define E_PF_EVALUATION_MODE_PLAYER_COUNT_EXCEEDED MAKE_E_HC(0x55feL)")]
         public const int E_PF_EVALUATION_MODE_PLAYER_COUNT_EXCEEDED = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x55fe))));
 
-        [NativeTypeName("#define E_PF_GET_PLAYERS_IN_SEGMENT_RATE_LIMIT_EXCEEDED MAKE_E_HC(0x55ffL)")]
-        public const int E_PF_GET_PLAYERS_IN_SEGMENT_RATE_LIMIT_EXCEEDED = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x55ff))));
-
         [NativeTypeName("#define E_PF_CLOUD_SCRIPT_FUNCTION_NAME_SIZE_EXCEEDED MAKE_E_HC(0x5600L)")]
         public const int E_PF_CLOUD_SCRIPT_FUNCTION_NAME_SIZE_EXCEEDED = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x5600))));
 
@@ -1835,6 +1832,18 @@ namespace PlayFab.Interop
         [NativeTypeName("#define E_PF_AZURE_SUBSCRIPTION_NOT_ELIGIBLE_FOR_LINKING MAKE_E_HC(0x57d8L)")]
         public const int E_PF_AZURE_SUBSCRIPTION_NOT_ELIGIBLE_FOR_LINKING = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57d8))));
 
+        [NativeTypeName("#define E_PF_ENTITY_IS_NOT_A_MEMBER MAKE_E_HC(0x57deL)")]
+        public const int E_PF_ENTITY_IS_NOT_A_MEMBER = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57de))));
+
+        [NativeTypeName("#define E_PF_IP_ADDRESS_NOT_FOUND MAKE_E_HC(0x57dfL)")]
+        public const int E_PF_IP_ADDRESS_NOT_FOUND = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57df))));
+
+        [NativeTypeName("#define E_PF_PSN_NEXT_GEN_NOT_CONFIGURED_FOR_TITLE MAKE_E_HC(0x57e0L)")]
+        public const int E_PF_PSN_NEXT_GEN_NOT_CONFIGURED_FOR_TITLE = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57e0))));
+
+        [NativeTypeName("#define E_PF_INVALID_NINTENDO_ISSUER MAKE_E_HC(0x57e1L)")]
+        public const int E_PF_INVALID_NINTENDO_ISSUER = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57e1))));
+
         [NativeTypeName("#define E_PF_MATCHMAKING_ENTITY_INVALID MAKE_E_HC(0x5646L)")]
         public const int E_PF_MATCHMAKING_ENTITY_INVALID = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x5646))));
 
@@ -2186,6 +2195,12 @@ namespace PlayFab.Interop
         [NativeTypeName("#define E_PF_EXPERIMENTATION_EXPERIMENT_STOP_FAILED MAKE_E_HC(0x57d9L)")]
         public const int E_PF_EXPERIMENTATION_EXPERIMENT_STOP_FAILED = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57d9))));
 
+        [NativeTypeName("#define E_PF_EXPERIMENTATION_EXPERIMENT_DELETE_FAILED MAKE_E_HC(0x57e2L)")]
+        public const int E_PF_EXPERIMENTATION_EXPERIMENT_DELETE_FAILED = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57e2))));
+
+        [NativeTypeName("#define E_PF_EXPERIMENTATION_EXPERIMENT_START_FAILED MAKE_E_HC(0x57e3L)")]
+        public const int E_PF_EXPERIMENTATION_EXPERIMENT_START_FAILED = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57e3))));
+
         [NativeTypeName("#define E_PF_MAX_ACTION_DEPTH_EXCEEDED MAKE_E_HC(0x56b7L)")]
         public const int E_PF_MAX_ACTION_DEPTH_EXCEEDED = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x56b7))));
 
@@ -2237,8 +2252,11 @@ namespace PlayFab.Interop
         [NativeTypeName("#define E_PF_ANALYTICS_SEGMENT_COUNT_OVER_LIMIT MAKE_E_HC(0x56c7L)")]
         public const int E_PF_ANALYTICS_SEGMENT_COUNT_OVER_LIMIT = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x56c7))));
 
-        [NativeTypeName("#define E_PF_GET_PLAYERS_IN_SEGMENT_RETIRED MAKE_E_HC(0x57dcL)")]
-        public const int E_PF_GET_PLAYERS_IN_SEGMENT_RETIRED = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57dc))));
+        [NativeTypeName("#define E_PF_GET_SEGMENT_PLAYER_COUNT_NOT_IN_FLIGHT MAKE_E_HC(0x57e4L)")]
+        public const int E_PF_GET_SEGMENT_PLAYER_COUNT_NOT_IN_FLIGHT = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57e4))));
+
+        [NativeTypeName("#define E_PF_GET_SEGMENT_PLAYER_COUNT_RATE_LIMIT_EXCEEDED MAKE_E_HC(0x57e5L)")]
+        public const int E_PF_GET_SEGMENT_PLAYER_COUNT_RATE_LIMIT_EXCEEDED = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57e5))));
 
         [NativeTypeName("#define E_PF_SNAPSHOT_NOT_FOUND MAKE_E_HC(0x56c8L)")]
         public const int E_PF_SNAPSHOT_NOT_FOUND = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x56c8))));
@@ -2464,12 +2482,6 @@ namespace PlayFab.Interop
 
         [NativeTypeName("#define E_PF_ADDON_DOESNT_EXIST MAKE_E_HC(0x5707L)")]
         public const int E_PF_ADDON_DOESNT_EXIST = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x5707))));
-
-        [NativeTypeName("#define E_PF_COPILOT_DISABLED MAKE_E_HC(0x5708L)")]
-        public const int E_PF_COPILOT_DISABLED = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x5708))));
-
-        [NativeTypeName("#define E_PF_COPILOT_INVALID_REQUEST MAKE_E_HC(0x5709L)")]
-        public const int E_PF_COPILOT_INVALID_REQUEST = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x5709))));
 
         [NativeTypeName("#define E_PF_TRUE_SKILL_UNAUTHORIZED MAKE_E_HC(0x570fL)")]
         public const int E_PF_TRUE_SKILL_UNAUTHORIZED = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x570f))));
@@ -2777,6 +2789,21 @@ namespace PlayFab.Interop
         [NativeTypeName("#define E_PF_GAME_SAVE_TITLE_CLIENT_ANONYMOUS_ACCOUNT_CREATION_NOT_DISABLED MAKE_E_HC(0x57d6L)")]
         public const int E_PF_GAME_SAVE_TITLE_CLIENT_ANONYMOUS_ACCOUNT_CREATION_NOT_DISABLED = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57d6))));
 
+        [NativeTypeName("#define E_PF_GAME_SAVE_TITLE_CONFIG_NO_UPDATES_REQUESTED MAKE_E_HC(0x57e6L)")]
+        public const int E_PF_GAME_SAVE_TITLE_CONFIG_NO_UPDATES_REQUESTED = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57e6))));
+
+        [NativeTypeName("#define E_PF_GAME_SAVE_PLAYER_NOT_ELIGIBLE_FOR_TRANSFER MAKE_E_HC(0x57e7L)")]
+        public const int E_PF_GAME_SAVE_PLAYER_NOT_ELIGIBLE_FOR_TRANSFER = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57e7))));
+
+        [NativeTypeName("#define E_PF_GAME_SAVE_ALREADY_AUTO_ROLLED_BACK MAKE_E_HC(0x57e8L)")]
+        public const int E_PF_GAME_SAVE_ALREADY_AUTO_ROLLED_BACK = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57e8))));
+
+        [NativeTypeName("#define E_PF_GAME_SAVE_MANIFEST_NOT_ELIGIBLE_FOR_RESTORE MAKE_E_HC(0x57e9L)")]
+        public const int E_PF_GAME_SAVE_MANIFEST_NOT_ELIGIBLE_FOR_RESTORE = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57e9))));
+
+        [NativeTypeName("#define E_PF_GAME_SAVE_MANIFEST_ARCHIVED MAKE_E_HC(0x57eaL)")]
+        public const int E_PF_GAME_SAVE_MANIFEST_ARCHIVED = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57ea))));
+
         [NativeTypeName("#define E_PF_STATE_SHARE_FORBIDDEN MAKE_E_HC(0x5769L)")]
         public const int E_PF_STATE_SHARE_FORBIDDEN = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x5769))));
 
@@ -2854,6 +2881,9 @@ namespace PlayFab.Interop
 
         [NativeTypeName("#define E_PF_MAX_QUERYABLE_VERSIONS_EXCEEDED MAKE_E_HC(0x57ddL)")]
         public const int E_PF_MAX_QUERYABLE_VERSIONS_EXCEEDED = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57dd))));
+
+        [NativeTypeName("#define E_PF_STATISTIC_VERSION_INCREMENT_NOT_ALLOWED_WHILE_LINKED MAKE_E_HC(0x57ebL)")]
+        public const int E_PF_STATISTIC_VERSION_INCREMENT_NOT_ALLOWED_WHILE_LINKED = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57eb))));
 
         [NativeTypeName("#define E_PF_STORE_METRICS_REQUEST_INVALID_INPUT MAKE_E_HC(0x57caL)")]
         public const int E_PF_STORE_METRICS_REQUEST_INVALID_INPUT = unchecked((int)(((uint)(1) << 31) | ((uint)(2339) << 16) | ((uint)(0x57ca))));

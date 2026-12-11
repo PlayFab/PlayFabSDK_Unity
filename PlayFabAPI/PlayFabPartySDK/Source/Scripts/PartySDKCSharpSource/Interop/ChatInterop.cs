@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.InteropServices;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyCSharpSDK.Interop
 {
@@ -71,7 +72,7 @@ namespace PartyCSharpSDK.Interop
         unsafe internal static extern UInt32 PartyChatControlGetSharedPropertyKeys(
             PARTY_CHAT_CONTROL_HANDLE chatControl,
             out UInt32 propertyCount,
-            out UTF8StringPtr* keys);
+            out InteropUTF8StringPtr* keys);
 
         //PartyChatControlGetAudioManipulationVoiceStream(
         //    PARTY_CHAT_CONTROL_HANDLE chatControl,
@@ -113,7 +114,7 @@ namespace PartyCSharpSDK.Interop
         [DllImport(ThunkDllName, CallingConvention = CallingConvention.StdCall)]
         internal static extern UInt32 PartyTextToSpeechProfileGetName(
             PARTY_TEXT_TO_SPEECH_PROFILE_HANDLE profile,
-            out UTF8StringPtr name);
+            out InteropUTF8StringPtr name);
 
         //PartyTextToSpeechProfileGetGender(
         //    PARTY_TEXT_TO_SPEECH_PROFILE_HANDLE profile,
@@ -131,7 +132,7 @@ namespace PartyCSharpSDK.Interop
         [DllImport(ThunkDllName, CallingConvention = CallingConvention.StdCall)]
         internal static extern UInt32 PartyChatControlGetLanguage(
             PARTY_CHAT_CONTROL_HANDLE chatControl,
-            out UTF8StringPtr languageCode);
+            out InteropUTF8StringPtr languageCode);
 
         //PartyChatControlSetAudioOutput(
         //    PARTY_CHAT_CONTROL_HANDLE chatControl,
@@ -156,8 +157,8 @@ namespace PartyCSharpSDK.Interop
         internal static extern UInt32 PartyChatControlGetAudioOutput(
             PARTY_CHAT_CONTROL_HANDLE chatControl,
             out PARTY_AUDIO_DEVICE_SELECTION_TYPE audioDeviceSelectionType,
-            out UTF8StringPtr audioDeviceSelectionContext,
-            out UTF8StringPtr deviceId);
+            out InteropUTF8StringPtr audioDeviceSelectionContext,
+            out InteropUTF8StringPtr deviceId);
 
         //PartyChatControlSetLanguage(
         //    PARTY_CHAT_CONTROL_HANDLE chatControl,
@@ -189,7 +190,7 @@ namespace PartyCSharpSDK.Interop
         internal static extern UInt32 PartyChatControlSetSharedProperties(
             PARTY_CHAT_CONTROL_HANDLE chatControl,
             UInt32 propertyCount,
-            [In] UTF8StringPtr[] keys,
+            [In] InteropUTF8StringPtr[] keys,
             [In] PARTY_DATA_BUFFER[] values);
 
         //PartyChatControlGetAvailableTextToSpeechProfiles(
@@ -219,7 +220,7 @@ namespace PartyCSharpSDK.Interop
         [DllImport(ThunkDllName, CallingConvention = CallingConvention.StdCall)]
         internal static extern UInt32 PartyTextToSpeechProfileGetLanguageCode(
             PARTY_TEXT_TO_SPEECH_PROFILE_HANDLE profile,
-            out UTF8StringPtr languageCode);
+            out InteropUTF8StringPtr languageCode);
 
         //PartyChatControlSetCustomContext(
         //    PARTY_CHAT_CONTROL_HANDLE chatControl,
@@ -317,13 +318,13 @@ namespace PartyCSharpSDK.Interop
         //PartyChatControlGetSharedProperty(
         //    PARTY_CHAT_CONTROL_HANDLE chatControl,
         //    PartyString key,
-        //    _Outptr_result_maybenull_ const PARTY_DATA_BUFFER** value
+        //    _Out_ PARTY_DATA_BUFFER* value
         //    );
         [DllImport(ThunkDllName, CallingConvention = CallingConvention.StdCall)]
         unsafe internal static extern UInt32 PartyChatControlGetSharedProperty(
             PARTY_CHAT_CONTROL_HANDLE chatControl,
             Byte[] key,
-            out PARTY_DATA_BUFFER* value);
+            out PARTY_DATA_BUFFER value);
 
         //PartyChatControlGetAudioInputMuted(
         //    PARTY_CHAT_CONTROL_HANDLE chatControl,
@@ -392,7 +393,7 @@ namespace PartyCSharpSDK.Interop
         [DllImport(ThunkDllName, CallingConvention = CallingConvention.StdCall)]
         internal static extern UInt32 PartyChatControlGetEntityId(
             PARTY_CHAT_CONTROL_HANDLE chatControl,
-            out UTF8StringPtr entityId);
+            out InteropUTF8StringPtr entityId);
 
         //PartyChatControlGetTranscriptionOptions(
         //    PARTY_CHAT_CONTROL_HANDLE chatControl,
@@ -410,7 +411,7 @@ namespace PartyCSharpSDK.Interop
         [DllImport(ThunkDllName, CallingConvention = CallingConvention.StdCall)]
         internal static extern UInt32 PartyTextToSpeechProfileGetIdentifier(
             PARTY_TEXT_TO_SPEECH_PROFILE_HANDLE profile,
-            out UTF8StringPtr identifier);
+            out InteropUTF8StringPtr identifier);
 
         //PartyChatControlSetTranscriptionOptions(
         //    PARTY_CHAT_CONTROL_HANDLE chatControl,
@@ -533,8 +534,8 @@ namespace PartyCSharpSDK.Interop
         internal static extern UInt32 PartyChatControlGetAudioInput(
             PARTY_CHAT_CONTROL_HANDLE chatControl,
             out PARTY_AUDIO_DEVICE_SELECTION_TYPE audioDeviceSelectionType,
-            out UTF8StringPtr audioDeviceSelectionContext,
-            out UTF8StringPtr deviceId);
+            out InteropUTF8StringPtr audioDeviceSelectionContext,
+            out InteropUTF8StringPtr deviceId);
 
         //PartyChatControlSynthesizeTextToSpeech(
         //    PARTY_CHAT_CONTROL_HANDLE chatControl,

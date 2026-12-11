@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyCSharpSDK
 {
@@ -8,139 +8,65 @@ namespace PartyCSharpSDK
     {
         public static IntPtr OffsetPF(this IntPtr ptr, Int64 that)
         {
-            return new IntPtr(ptr.ToInt64() + (that));
+            return ptr.Offset(that);
         }
 
         public static Byte[] StringToNullTerminatedUTF8ByteArray(string str)
         {
-            return StringToNullTerminatedUTF8ByteArrayInternal(str, requiredByteArrayLength: -1);
+            return InteropConverters.StringToNullTerminatedUTF8ByteArray(str);
         }
+
         public static Byte[] StringToNullTerminatedUTF8ByteArray(string str, int requiredByteArrayLength)
         {
-            return StringToNullTerminatedUTF8ByteArrayInternal(str, requiredByteArrayLength);
-        } 
-
-        private static Byte[] StringToNullTerminatedUTF8ByteArrayInternal(string str, int requiredByteArrayLength)
-        {
-            if (str == null)
-            {
-                return null;
-            }
-            else if (requiredByteArrayLength == -1)
-            {
-                return System.Text.Encoding.UTF8.GetBytes(str + '\0');
-            }
-            else
-            {
-                int byteCount = System.Text.Encoding.UTF8.GetByteCount(str + '\0');
-                if (byteCount > requiredByteArrayLength)
-                {
-                    throw new ArgumentException("The provided buffer length is insufficient for the UTF-8 encoded string.");
-                }
-                Byte[] result = new Byte[requiredByteArrayLength];
-                System.Text.Encoding.UTF8.GetBytes(str + '\0', 0, str.Length + 1, result, 0);
-                return result;
-            }
+            return InteropConverters.StringToNullTerminatedUTF8ByteArray(str, requiredByteArrayLength);
         }
 
         public static unsafe void StringToNullTerminatedUTF8FixedPointer(string str, Byte* bytePointer, Int32 length)
         {
-            Byte[] bytes = StringToNullTerminatedUTF8ByteArray(str, length);
-            Marshal.Copy(source: bytes, startIndex: 0, destination: (IntPtr)bytePointer, length: length);
+            InteropConverters.StringToNullTerminatedUTF8FixedPointer(str, bytePointer, length);
         }
-
 
         public static unsafe string BytePointerToString(Byte* bytePointer, Int32 length)
         {
-            Byte[] bytes = new Byte[length];
-            Marshal.Copy(source: (IntPtr)bytePointer, destination: bytes, startIndex: 0, length: length);
-            return ByteArrayToString(bytes);
+            return InteropConverters.BytePointerToString(bytePointer, length);
         }
 
         public static string ByteArrayToString(Byte[] arr)
         {
-            string str = System.Text.Encoding.UTF8.GetString(arr);
-            Int32 nullIndex = str.IndexOf('\0');
-            return nullIndex >= 0 ? str.Substring(0, nullIndex) : str;
+            return InteropConverters.ByteArrayToString(arr);
         }
 
         public static string ByteArrayToString(Byte[] arr, Int32 index, Int32 count)
         {
-            return System.Text.Encoding.UTF8.GetString(arr, index, count).TrimEnd(new char[] { '\0' });
+            return InteropConverters.ByteArrayToString(arr, index, count);
         }
 
-        public static unsafe string PtrToStringUTF8(IntPtr rawPtr)
+        public static string PtrToStringUTF8(IntPtr rawPtr)
         {
-            if (rawPtr == IntPtr.Zero)
-            {
-                return null;
-            }
-
-            Int32 length = 0;
-            while (Marshal.ReadByte(rawPtr, length) != 0)
-            {
-                length++;
-            }
-
-            if (length == 0)
-            {
-                return string.Empty;
-            }
-
-            return System.Text.Encoding.UTF8.GetString((Byte*)rawPtr, length);
+            return InteropConverters.PtrToStringUTF8(rawPtr);
         }
 
         public static ClassType PtrToClass<ClassType, InteropStructType>(IntPtr rawPtr, Func<InteropStructType, ClassType> ctor)
             where ClassType : class
             where InteropStructType : struct
         {
-            if (rawPtr == IntPtr.Zero)
-            {
-                return null;
-            }
-            else
-            {
-                return ctor((InteropStructType)Marshal.PtrToStructure(rawPtr, typeof(InteropStructType)));
-            }
+            return InteropConverters.PtrToClass(rawPtr, ctor);
         }
 
         public static ClassType[] PtrToClassArray<ClassType, InteropStructType>(IntPtr rawPtr, SizeT count, Func<InteropStructType, ClassType> ctor)
         {
-            return PtrToClassArray(rawPtr, count.ToUInt32(), ctor);
+            return InteropConverters.PtrToClassArray(rawPtr, count.ToUInt32(), ctor);
         }
 
         public static ClassType[] PtrToClassArray<ClassType, InteropStructType>(IntPtr rawPtr, UInt32 count, Func<InteropStructType, ClassType> ctor)
         {
-            ClassType[] ret = new ClassType[(Int32)count];
-
-            if (IntPtr.Zero != rawPtr)
-            {
-                IntPtr arrayPtr = rawPtr;
-                Int32 structSize = Marshal.SizeOf(typeof(InteropStructType));
-                for (Int32 i = 0; i < count; i++)
-                {
-                    InteropStructType u = (InteropStructType)Marshal.PtrToStructure(arrayPtr.OffsetPF(i * structSize), typeof(InteropStructType));
-                    ret[i] = ctor(u);
-                }
-            }
-
-            return ret;
+            return InteropConverters.PtrToClassArray(rawPtr, count, ctor);
         }
 
         public static List<ClassType> PtrToClassListFromPool<ClassType, InteropStructType>(IntPtr rawPtr, UInt32 count, Func<InteropStructType, ClassType> ctor, ObjectPool objectPool)
         {
             List<ClassType> objectList = objectPool.Retrieve<List<ClassType>>();
-            if (IntPtr.Zero != rawPtr)
-            {
-                IntPtr arrayPtr = rawPtr;
-                Int32 structSize = Marshal.SizeOf(typeof(InteropStructType));
-                for (Int32 i = 0; i < count; i++)
-                {
-                    InteropStructType u = (InteropStructType)Marshal.PtrToStructure(arrayPtr.OffsetPF(i * structSize), typeof(InteropStructType));
-                    objectList.Add(ctor(u));
-                }
-            }
-
+            InteropConverters.AddPtrToClassList(rawPtr, count, ctor, objectList);
             return objectList;
         }
 
@@ -150,37 +76,18 @@ namespace PartyCSharpSDK
             DisposableCollection disposableCollection,
             out SizeT arrayCount)
         {
-            if (inputTypes == null)
-            {
-                arrayCount = new SizeT(0);
-                return IntPtr.Zero;
-            }
-
-            bool isEnum = typeof(InteropStructType).IsEnum;
-            Int32 sizeOfStruct = Marshal.SizeOf(isEnum ? Enum.GetUnderlyingType(typeof(InteropStructType)) : typeof(InteropStructType));
-            DisposableBuffer buffer = disposableCollection.Add(new DisposableBuffer(checked(sizeOfStruct * inputTypes.Length)));
-
-            IntPtr currentPtr = buffer.IntPtr;
-            foreach (ClassType inputType in inputTypes)
-            {
-                object structure = isEnum ? Convert.ChangeType(converter(inputType, disposableCollection), Enum.GetUnderlyingType(typeof(InteropStructType))) : (object)converter(inputType, disposableCollection);
-                Marshal.StructureToPtr(structure, currentPtr, fDeleteOld: false);
-                currentPtr = currentPtr.OffsetPF(sizeOfStruct);
-            }
-
-            arrayCount = new SizeT(inputTypes.Length);
-            return buffer.IntPtr;
+            IntPtr result = InteropConverters.ClassArrayToPtr<ClassType, InteropStructType>(
+                inputTypes,
+                (inputType, disposables) => converter(inputType, disposableCollection),
+                disposableCollection?.Disposables,
+                out InteropSizeT count);
+            arrayCount = new SizeT(count.ToUInt32());
+            return result;
         }
 
         public static InteropStructType[] ConvertArrayToFixedLength<ClassType, InteropStructType>(ClassType[] classes, int length, Func<ClassType, InteropStructType> ctor)
         {
-            InteropStructType[] result = new InteropStructType[length];
-            int minLength = Math.Min(length, classes.Length);
-            for (int i = 0; i < minLength; ++i)
-            {
-                result[i] = ctor(classes[i]);
-            }
-            return result;
+            return InteropConverters.ConvertArrayToFixedLength(classes, length, ctor);
         }
     }
 }

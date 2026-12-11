@@ -920,6 +920,12 @@ namespace PlayFab
     public struct PFAccountManagementGetPlayFabIDsFromNintendoServiceAccountIdsRequest
     {
         /// <summary>
+        /// (Optional) Nintendo NSA issuer URL identifying the environment. When provided, only accounts registered
+        /// in that environment are returned. If null or empty, falls back to the default environment.
+        /// </summary>
+        public string? Issuer;
+
+        /// <summary>
         /// Array of unique Nintendo Switch Account identifiers for which the title needs to get PlayFab identifiers.
         /// The array cannot exceed 25 in length.
         /// </summary>
@@ -928,6 +934,11 @@ namespace PlayFab
         internal unsafe static void ToInterop(PFAccountManagementGetPlayFabIDsFromNintendoServiceAccountIdsRequest self, Interop.PFAccountManagementGetPlayFabIDsFromNintendoServiceAccountIdsRequest* interop, InteropWrapper.DisposableBuffer buffer)
         {
             *interop = default;
+
+            if (self.Issuer != null)
+            {
+                InteropWrapper.WrapperHelpers.StringToInterop(self.Issuer, &interop->issuer, buffer);
+            }
 
             InteropWrapper.WrapperHelpers.ArrayToStringInterop(self.NintendoAccountIds, &interop->nintendoAccountIds, buffer);
             interop->nintendoAccountIdsCount = (uint)self.NintendoAccountIds.Length;
@@ -1084,8 +1095,9 @@ namespace PlayFab
     public struct PFAccountManagementGetPlayFabIDsFromPSNAccountIDsRequest
     {
         /// <summary>
-        /// (Optional) Id of the PlayStation :tm: Network issuer environment. If null, defaults to production
-        /// environment.
+        /// (Optional) Id of the PlayStation :tm: Network issuer environment. If null, defaults to the production
+        /// environment. This must match the issuer the account signed in under, otherwise the lookup returns
+        /// a null PlayFabId rather than an error.
         /// </summary>
         public int? IssuerId;
 
@@ -1094,6 +1106,14 @@ namespace PlayFab
         /// The array cannot exceed 25 in length.
         /// </summary>
         public string[] PSNAccountIDs;
+
+        /// <summary>
+        /// (Optional) The PlayStation :tm: Network sandbox the account is keyed under. Sandbox membership is
+        /// per account, not per title: supply this only for accounts that sign in from a sandbox, and omit it
+        /// for accounts that do not, including all retail accounts. Supplying a sandbox id that an account is
+        /// not keyed under, or omitting one that it is, returns a null PlayFabId rather than an error.
+        /// </summary>
+        public string? SandboxId;
 
         internal unsafe static void ToInterop(PFAccountManagementGetPlayFabIDsFromPSNAccountIDsRequest self, Interop.PFAccountManagementGetPlayFabIDsFromPSNAccountIDsRequest* interop, InteropWrapper.DisposableBuffer buffer)
         {
@@ -1107,6 +1127,11 @@ namespace PlayFab
 
             InteropWrapper.WrapperHelpers.ArrayToStringInterop(self.PSNAccountIDs, &interop->PSNAccountIDs, buffer);
             interop->PSNAccountIDsCount = (uint)self.PSNAccountIDs.Length;
+
+            if (self.SandboxId != null)
+            {
+                InteropWrapper.WrapperHelpers.StringToInterop(self.SandboxId, &interop->sandboxId, buffer);
+            }
 
         }
     }
@@ -1178,8 +1203,9 @@ namespace PlayFab
     public struct PFAccountManagementGetPlayFabIDsFromPSNOnlineIDsRequest
     {
         /// <summary>
-        /// (Optional) Id of the PlayStation :tm: Network issuer environment. If null, defaults to production
-        /// environment.
+        /// (Optional) Id of the PlayStation :tm: Network issuer environment. If null, defaults to the production
+        /// environment. This must match the issuer the account signed in under, otherwise the lookup returns
+        /// a null PlayFabId rather than an error.
         /// </summary>
         public int? IssuerId;
 
@@ -1188,6 +1214,14 @@ namespace PlayFab
         /// The array cannot exceed 25 in length.
         /// </summary>
         public string[] PSNOnlineIDs;
+
+        /// <summary>
+        /// (Optional) The PlayStation :tm: Network sandbox the account is keyed under. Sandbox membership is
+        /// per account, not per title: supply this only for accounts that sign in from a sandbox, and omit it
+        /// for accounts that do not, including all retail accounts. Supplying a sandbox id that an account is
+        /// not keyed under, or omitting one that it is, returns a null PlayFabId rather than an error.
+        /// </summary>
+        public string? SandboxId;
 
         internal unsafe static void ToInterop(PFAccountManagementGetPlayFabIDsFromPSNOnlineIDsRequest self, Interop.PFAccountManagementGetPlayFabIDsFromPSNOnlineIDsRequest* interop, InteropWrapper.DisposableBuffer buffer)
         {
@@ -1201,6 +1235,11 @@ namespace PlayFab
 
             InteropWrapper.WrapperHelpers.ArrayToStringInterop(self.PSNOnlineIDs, &interop->PSNOnlineIDs, buffer);
             interop->PSNOnlineIDsCount = (uint)self.PSNOnlineIDs.Length;
+
+            if (self.SandboxId != null)
+            {
+                InteropWrapper.WrapperHelpers.StringToInterop(self.SandboxId, &interop->sandboxId, buffer);
+            }
 
         }
     }
@@ -2346,6 +2385,12 @@ namespace PlayFab
         public string AuthCode;
 
         /// <summary>
+        /// (Optional) Optional PlayStation :tm: Network auth version. Controls which PlayStation :tm: Network
+        /// auth version is used. Accepted values are "v2" and "v3".
+        /// </summary>
+        public string? AuthVersion;
+
+        /// <summary>
         /// (Optional) The optional custom tags associated with the request (e.g. build number, external trace
         /// identifiers, etc.).
         /// </summary>
@@ -2372,6 +2417,11 @@ namespace PlayFab
             *interop = default;
 
             InteropWrapper.WrapperHelpers.StringToInterop(self.AuthCode, &interop->authCode, buffer);
+
+            if (self.AuthVersion != null)
+            {
+                InteropWrapper.WrapperHelpers.StringToInterop(self.AuthVersion, &interop->authVersion, buffer);
+            }
 
             if (self.CustomTags != null)
             {
@@ -2719,9 +2769,9 @@ namespace PlayFab
     }
 
     /// <summary>
-    /// PFAccountManagementUnlinkAppleRequest data model.
+    /// PFAccountManagementClientUnlinkAppleRequest data model.
     /// </summary>
-    public struct PFAccountManagementUnlinkAppleRequest
+    public struct PFAccountManagementClientUnlinkAppleRequest
     {
         /// <summary>
         /// (Optional) The optional custom tags associated with the request (e.g. build number, external trace
@@ -2729,7 +2779,7 @@ namespace PlayFab
         /// </summary>
         public Dictionary<string, string>? CustomTags;
 
-        internal unsafe static void ToInterop(PFAccountManagementUnlinkAppleRequest self, Interop.PFAccountManagementUnlinkAppleRequest* interop, InteropWrapper.DisposableBuffer buffer)
+        internal unsafe static void ToInterop(PFAccountManagementClientUnlinkAppleRequest self, Interop.PFAccountManagementClientUnlinkAppleRequest* interop, InteropWrapper.DisposableBuffer buffer)
         {
             *interop = default;
 
@@ -2861,9 +2911,9 @@ namespace PlayFab
     }
 
     /// <summary>
-    /// PFAccountManagementUnlinkGameCenterAccountRequest data model.
+    /// PFAccountManagementClientUnlinkGameCenterAccountRequest data model.
     /// </summary>
-    public struct PFAccountManagementUnlinkGameCenterAccountRequest
+    public struct PFAccountManagementClientUnlinkGameCenterAccountRequest
     {
         /// <summary>
         /// (Optional) The optional custom tags associated with the request (e.g. build number, external trace
@@ -2871,7 +2921,7 @@ namespace PlayFab
         /// </summary>
         public Dictionary<string, string>? CustomTags;
 
-        internal unsafe static void ToInterop(PFAccountManagementUnlinkGameCenterAccountRequest self, Interop.PFAccountManagementUnlinkGameCenterAccountRequest* interop, InteropWrapper.DisposableBuffer buffer)
+        internal unsafe static void ToInterop(PFAccountManagementClientUnlinkGameCenterAccountRequest self, Interop.PFAccountManagementClientUnlinkGameCenterAccountRequest* interop, InteropWrapper.DisposableBuffer buffer)
         {
             *interop = default;
 
@@ -3531,27 +3581,6 @@ namespace PlayFab
     }
 
     /// <summary>
-    /// PFAccountManagementGetServerCustomIDsFromPlayFabIDsRequest data model.
-    /// </summary>
-    public struct PFAccountManagementGetServerCustomIDsFromPlayFabIDsRequest
-    {
-        /// <summary>
-        /// Array of unique PlayFab player identifiers for which the title needs to get server custom identifiers.
-        /// Cannot contain more than 25 identifiers.
-        /// </summary>
-        public string[] PlayFabIDs;
-
-        internal unsafe static void ToInterop(PFAccountManagementGetServerCustomIDsFromPlayFabIDsRequest self, Interop.PFAccountManagementGetServerCustomIDsFromPlayFabIDsRequest* interop, InteropWrapper.DisposableBuffer buffer)
-        {
-            *interop = default;
-
-            InteropWrapper.WrapperHelpers.ArrayToStringInterop(self.PlayFabIDs, &interop->playFabIDs, buffer);
-            interop->playFabIDsCount = (uint)self.PlayFabIDs.Length;
-
-        }
-    }
-
-    /// <summary>
     /// PFAccountManagementServerCustomIDPlayFabIDPair data model.
     /// </summary>
     public struct PFAccountManagementServerCustomIDPlayFabIDPair
@@ -3588,6 +3617,27 @@ namespace PlayFab
             {
                 InteropWrapper.WrapperHelpers.StringToInterop(self.ServerCustomId, &interop->serverCustomId, buffer);
             }
+
+        }
+    }
+
+    /// <summary>
+    /// PFAccountManagementGetServerCustomIDsFromPlayFabIDsRequest data model.
+    /// </summary>
+    public struct PFAccountManagementGetServerCustomIDsFromPlayFabIDsRequest
+    {
+        /// <summary>
+        /// Array of unique PlayFab player identifiers for which the title needs to get server custom identifiers.
+        /// Cannot contain more than 25 identifiers.
+        /// </summary>
+        public string[] PlayFabIDs;
+
+        internal unsafe static void ToInterop(PFAccountManagementGetServerCustomIDsFromPlayFabIDsRequest self, Interop.PFAccountManagementGetServerCustomIDsFromPlayFabIDsRequest* interop, InteropWrapper.DisposableBuffer buffer)
+        {
+            *interop = default;
+
+            InteropWrapper.WrapperHelpers.ArrayToStringInterop(self.PlayFabIDs, &interop->playFabIDs, buffer);
+            interop->playFabIDsCount = (uint)self.PlayFabIDs.Length;
 
         }
     }
@@ -3902,6 +3952,12 @@ namespace PlayFab
         public string AuthCode;
 
         /// <summary>
+        /// (Optional) Optional PlayStation :tm: Network auth version. Controls which PlayStation :tm: Network
+        /// auth version is used. Accepted values are "v2" and "v3".
+        /// </summary>
+        public string? AuthVersion;
+
+        /// <summary>
         /// (Optional) The optional custom tags associated with the request (e.g. build number, external trace
         /// identifiers, etc.).
         /// </summary>
@@ -3933,6 +3989,11 @@ namespace PlayFab
             *interop = default;
 
             InteropWrapper.WrapperHelpers.StringToInterop(self.AuthCode, &interop->authCode, buffer);
+
+            if (self.AuthVersion != null)
+            {
+                InteropWrapper.WrapperHelpers.StringToInterop(self.AuthVersion, &interop->authVersion, buffer);
+            }
 
             if (self.CustomTags != null)
             {
@@ -3976,8 +4037,9 @@ namespace PlayFab
         public bool? ForceLink;
 
         /// <summary>
-        /// (Optional) Id of the PlayStation :tm: Network issuer environment. If null, defaults to production
-        /// environment.
+        /// (Optional) Id of the PlayStation :tm: Network issuer environment. If null, defaults to the production
+        /// environment. This must match the issuer the account signs in under, otherwise the link will not be
+        /// resolved by that sign in.
         /// </summary>
         public int? IssuerId;
 
@@ -3990,6 +4052,14 @@ namespace PlayFab
         /// Id of the PlayStation :tm: Network user. Also known as the PSN Account Id.
         /// </summary>
         public string PSNUserId;
+
+        /// <summary>
+        /// (Optional) The PlayStation :tm: Network sandbox to key the link under. Sandbox membership is per
+        /// account, not per title: supply this only when the account signs in from a sandbox, and omit it otherwise,
+        /// including for all retail accounts. This must match the sandbox the account signs in from, otherwise
+        /// the link will not be resolved by that sign in.
+        /// </summary>
+        public string? SandboxId;
 
         internal unsafe static void ToInterop(PFAccountManagementLinkPSNIdRequest self, Interop.PFAccountManagementLinkPSNIdRequest* interop, InteropWrapper.DisposableBuffer buffer)
         {
@@ -4016,6 +4086,11 @@ namespace PlayFab
             InteropWrapper.WrapperHelpers.StringToInterop(self.PlayFabId, &interop->playFabId, buffer);
 
             InteropWrapper.WrapperHelpers.StringToInterop(self.PSNUserId, &interop->PSNUserId, buffer);
+
+            if (self.SandboxId != null)
+            {
+                InteropWrapper.WrapperHelpers.StringToInterop(self.SandboxId, &interop->sandboxId, buffer);
+            }
 
         }
     }

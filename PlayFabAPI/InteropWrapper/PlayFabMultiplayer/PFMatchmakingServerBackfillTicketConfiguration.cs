@@ -27,6 +27,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using PlayFab.InteropWrapper.Shared;
 
     public class PFMatchmakingServerBackfillTicketConfiguration
     {
@@ -42,13 +43,13 @@ namespace PlayFab.InteropWrapper.Multiplayer
             this.ServerDetails = serverDetails;
         }
 
-        internal unsafe Interop.Multiplayer.PFMatchmakingServerBackfillTicketConfiguration* ToPointer(DisposableCollection disposableCollection)
+        internal unsafe Interop.Multiplayer.PFMatchmakingServerBackfillTicketConfiguration* ToPointer(InteropDisposableCollection disposableCollection)
         {
             Interop.Multiplayer.PFMatchmakingServerBackfillTicketConfiguration interopPtr = new Interop.Multiplayer.PFMatchmakingServerBackfillTicketConfiguration();
 
             interopPtr.timeoutInSeconds = this.TimeoutInSeconds;
 
-            UTF8StringPtr queueNamePtr = new UTF8StringPtr(this.QueueName, disposableCollection);
+            InteropUTF8StringPtr queueNamePtr = new InteropUTF8StringPtr(this.QueueName, disposableCollection);
             interopPtr.queueName = queueNamePtr.Pointer;
 
             interopPtr.memberCount = (uint)this.Members.Count;
@@ -80,7 +81,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 interopPtr.serverDetails = null;
             }
 
-            return (Interop.Multiplayer.PFMatchmakingServerBackfillTicketConfiguration*)Converters.StructToPtr<Interop.Multiplayer.PFMatchmakingServerBackfillTicketConfiguration>(interopPtr, disposableCollection);
+            return (Interop.Multiplayer.PFMatchmakingServerBackfillTicketConfiguration*)InteropConverters.StructToPtr<Interop.Multiplayer.PFMatchmakingServerBackfillTicketConfiguration>(interopPtr, disposableCollection);
         }
 
         public uint TimeoutInSeconds { get; set; }

@@ -27,6 +27,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using PlayFab.InteropWrapper.Shared;
 
     public class PFMatchmakingMatchMember
     {
@@ -37,26 +38,26 @@ namespace PlayFab.InteropWrapper.Multiplayer
         internal unsafe PFMatchmakingMatchMember(Interop.Multiplayer.PFMatchmakingMatchMember* interopStruct)
         {
             this.EntityKey = new PFEntityKey(interopStruct->entityKey);
-            this.TeamId = Converters.PtrToStringUTF8((IntPtr)interopStruct->teamId);
-            this.Attributes = Converters.PtrToStringUTF8((IntPtr)interopStruct->attributes);
+            this.TeamId = InteropConverters.PtrToStringUTF8((IntPtr)interopStruct->teamId);
+            this.Attributes = InteropConverters.PtrToStringUTF8((IntPtr)interopStruct->attributes);
         }
 
-        internal unsafe Interop.Multiplayer.PFMatchmakingMatchMember* ToPointer(DisposableCollection disposableCollection)
+        internal unsafe Interop.Multiplayer.PFMatchmakingMatchMember* ToPointer(InteropDisposableCollection disposableCollection)
         {
             Interop.Multiplayer.PFMatchmakingMatchMember memberPtr = new Interop.Multiplayer.PFMatchmakingMatchMember();
 
-            UTF8StringPtr idPtr = new UTF8StringPtr(this.EntityKey.Id, disposableCollection);
-            UTF8StringPtr typePtr = new UTF8StringPtr(this.EntityKey.Type, disposableCollection);
+            InteropUTF8StringPtr idPtr = new InteropUTF8StringPtr(this.EntityKey.Id, disposableCollection);
+            InteropUTF8StringPtr typePtr = new InteropUTF8StringPtr(this.EntityKey.Type, disposableCollection);
             memberPtr.entityKey.id = idPtr.Pointer;
             memberPtr.entityKey.type = typePtr.Pointer;
 
-            UTF8StringPtr teamIdPtr = new UTF8StringPtr(this.TeamId, disposableCollection);
+            InteropUTF8StringPtr teamIdPtr = new InteropUTF8StringPtr(this.TeamId, disposableCollection);
             memberPtr.teamId = teamIdPtr.Pointer;
 
-            UTF8StringPtr attributesPtr = new UTF8StringPtr(this.Attributes, disposableCollection);
+            InteropUTF8StringPtr attributesPtr = new InteropUTF8StringPtr(this.Attributes, disposableCollection);
             memberPtr.attributes = attributesPtr.Pointer;
 
-            return (Interop.Multiplayer.PFMatchmakingMatchMember*)Converters.StructToPtr<Interop.Multiplayer.PFMatchmakingMatchMember>(memberPtr, disposableCollection);
+            return (Interop.Multiplayer.PFMatchmakingMatchMember*)InteropConverters.StructToPtr<Interop.Multiplayer.PFMatchmakingMatchMember>(memberPtr, disposableCollection);
         }
 
         public PFEntityKey EntityKey { get; set; }

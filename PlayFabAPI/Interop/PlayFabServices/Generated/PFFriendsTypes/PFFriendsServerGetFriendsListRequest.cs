@@ -11,6 +11,9 @@ namespace PlayFab.Interop
         [NativeTypeName("const PFFriendsExternalFriendSources *")]
         public PFFriendsExternalFriendSources* externalPlatformFriends;
 
+        [NativeTypeName("const bool *")]
+        public byte* namespaceWide;
+
         [NativeTypeName("const char *")]
         public sbyte* playFabId;
 

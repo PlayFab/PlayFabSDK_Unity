@@ -1,6 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyCSharpSDK
 {
@@ -12,19 +11,11 @@ namespace PartyCSharpSDK
             InteropHandle handle,
             out Object customContext)
         {
-            customContext = null;
-            IntPtr contextPtr;
-            UInt32 err = getContextFunc(handle, out contextPtr);
-            if (PartyError.SUCCEEDED(err))
-            {
-                if (contextPtr != IntPtr.Zero)
-                {
-                    GCHandle contextGcHandle = GCHandle.FromIntPtr(contextPtr);
-                    customContext = (Object)contextGcHandle.Target;
-                }
-            }
-
-            return err;
+            return InteropMarshalHelpers.GetCustomContext<InteropHandle, UInt32>(
+                getContextFunc.Invoke,
+                PartyError.IsSuccess,
+                handle,
+                out customContext);
         }
 
         public static UInt32 SetCustomContext<InteropHandle>(
@@ -33,41 +24,12 @@ namespace PartyCSharpSDK
             InteropHandle handle,
             Object customContext)
         {
-            // Get the current context pointer and release on completion
-            IntPtr contextPtrOld;
-            UInt32 err = getContextFunc(
+            return InteropMarshalHelpers.SetCustomContext<InteropHandle, UInt32>(
+                getContextFunc.Invoke,
+                setContextFunc,
+                PartyError.IsSuccess,
                 handle,
-                out contextPtrOld);
-            if (PartyError.SUCCEEDED(err))
-            {
-                var contextPtr = IntPtr.Zero;
-                if (customContext != null)
-                {
-                    contextPtr = GCHandle.ToIntPtr(GCHandle.Alloc(customContext));
-                }
-
-                err = setContextFunc(
-                    handle,
-                    contextPtr);
-                if (PartyError.SUCCEEDED(err))
-                {
-                    if (contextPtrOld != IntPtr.Zero)
-                    {
-                        GCHandle contextGcHandle = GCHandle.FromIntPtr(contextPtrOld);
-                        contextGcHandle.Free();
-                    }
-                }
-                else
-                {
-                    if (contextPtr != IntPtr.Zero)
-                    {
-                        GCHandle contextGcHandle = GCHandle.FromIntPtr(contextPtr);
-                        contextGcHandle.Free();
-                    }
-                }
-            }
-
-            return err;
+                customContext);
         }
 
         public delegate UInt32 GetHandlesFun<InputInteropHandle>(InputInteropHandle input, out UInt32 count, out IntPtr handles);
@@ -77,19 +39,12 @@ namespace PartyCSharpSDK
             InputInteropHandle inputHandle,
             out OutputObject[] outputHandles)
         {
-            outputHandles = null;
-            UInt32 handleCount;
-            IntPtr handles;
-            UInt32 err = getHandlesFun(inputHandle, out handleCount, out handles);
-            if (PartyError.SUCCEEDED(err))
-            {
-                outputHandles = Converters.PtrToClassArray<OutputObject, IntermediaObject>(
-                    handles,
-                    handleCount,
-                    ctorFun);
-            }
-
-            return err;
+            return InteropMarshalHelpers.GetArrayOfObjects<InputInteropHandle, IntermediaObject, OutputObject, UInt32>(
+                getHandlesFun.Invoke,
+                ctorFun,
+                PartyError.IsSuccess,
+                inputHandle,
+                out outputHandles);
         }
     }
 }

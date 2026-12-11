@@ -170,5 +170,16 @@ namespace PlayFab.Multiplayer
                 matchmakingTicketCache.Remove(handle.InteropHandleIntPtr);
             }
         }
+
+        internal static void ClearMatchmakingTicketCache()
+        {
+            var tickets = new List<MatchmakingTicket>(matchmakingTicketCache.Values);
+            foreach (MatchmakingTicket ticket in tickets)
+            {
+                ticket.Context = null;
+            }
+
+            matchmakingTicketCache.Clear();
+        }
     }
 }

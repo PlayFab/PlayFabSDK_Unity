@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.InteropServices;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyCSharpSDK.Interop
 {
@@ -99,7 +100,7 @@ namespace PartyCSharpSDK.Interop
         unsafe internal static extern UInt32 PartyEndpointGetSharedPropertyKeys(
             PARTY_ENDPOINT_HANDLE endpoint,
             out UInt32 propertyCount,
-            out UTF8StringPtr* keys);
+            out InteropUTF8StringPtr* keys);
 
         //PartyEndpointGetEntityId(
         //    PARTY_ENDPOINT_HANDLE endpoint,
@@ -108,7 +109,7 @@ namespace PartyCSharpSDK.Interop
         [DllImport(ThunkDllName, CallingConvention = CallingConvention.StdCall)]
         internal static extern UInt32 PartyEndpointGetEntityId(
             PARTY_ENDPOINT_HANDLE endpoint,
-            out UTF8StringPtr entityId);
+            out InteropUTF8StringPtr entityId);
 
         //PartyEndpointGetEndpointStatistics(
         //    PARTY_ENDPOINT_HANDLE endpoint,
@@ -136,7 +137,7 @@ namespace PartyCSharpSDK.Interop
         unsafe internal static extern UInt32 PartyEndpointGetSharedProperty(
             PARTY_ENDPOINT_HANDLE endpoint,
             Byte[] key,
-            out PARTY_DATA_BUFFER* value);
+            out PARTY_DATA_BUFFER value);
 
         //PartyEndpointGetNetwork(
         //    PARTY_ENDPOINT_HANDLE endpoint,
@@ -177,7 +178,7 @@ namespace PartyCSharpSDK.Interop
         internal static extern UInt32 PartyEndpointSetSharedProperties(
             PARTY_ENDPOINT_HANDLE endpoint,
             UInt32 propertyCount,
-            [In] UTF8StringPtr[] keys,
+            [In] InteropUTF8StringPtr[] keys,
             [In] PARTY_DATA_BUFFER[] values);
     }
 }

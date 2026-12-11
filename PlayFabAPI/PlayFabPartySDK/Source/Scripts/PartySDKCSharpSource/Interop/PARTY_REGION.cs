@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyCSharpSDK.Interop
 {
@@ -14,7 +15,7 @@ namespace PartyCSharpSDK.Interop
         private unsafe fixed Byte regionName[PartyConstants.c_maxRegionNameStringLength + 1];
         internal readonly UInt32 roundTripLatencyInMilliseconds;
 
-        internal string GetRegionName() { unsafe { fixed (Byte* ptr = this.regionName) { return Converters.BytePointerToString(ptr, PartyConstants.c_maxRegionNameStringLength + 1); } } }
+        internal string GetRegionName() { unsafe { fixed (Byte* ptr = this.regionName) { return InteropConverters.BytePointerToString(ptr, PartyConstants.c_maxRegionNameStringLength + 1); } } }
 
         internal PARTY_REGION(PartyCSharpSDK.PARTY_REGION publicObject)
         {
@@ -22,7 +23,7 @@ namespace PartyCSharpSDK.Interop
             {
                 fixed (Byte* ptr = this.regionName)
                 {
-                    Converters.StringToNullTerminatedUTF8FixedPointer(publicObject.RegionName, ptr, PartyConstants.c_maxRegionNameStringLength + 1);
+                    InteropConverters.StringToNullTerminatedUTF8FixedPointer(publicObject.RegionName, ptr, PartyConstants.c_maxRegionNameStringLength + 1);
                 }
             }
             this.roundTripLatencyInMilliseconds = publicObject.RoundTripLatencyInMilliseconds;

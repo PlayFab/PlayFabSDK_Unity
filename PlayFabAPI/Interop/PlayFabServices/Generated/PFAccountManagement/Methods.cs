@@ -331,7 +331,7 @@ namespace PlayFab.Interop
 
         [DllImport(PlayFabServicesLibName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("HRESULT")]
-        public static extern int PFAccountManagementClientUnlinkAppleAsync([NativeTypeName("PFEntityHandle")] IntPtr entityHandle, [NativeTypeName("const PFAccountManagementUnlinkAppleRequest *")] PFAccountManagementUnlinkAppleRequest* request, XAsyncBlock* async);
+        public static extern int PFAccountManagementClientUnlinkAppleAsync([NativeTypeName("PFEntityHandle")] IntPtr entityHandle, [NativeTypeName("const PFAccountManagementClientUnlinkAppleRequest *")] PFAccountManagementClientUnlinkAppleRequest* request, XAsyncBlock* async);
 
         [DllImport(PlayFabServicesLibName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("HRESULT")]
@@ -351,7 +351,7 @@ namespace PlayFab.Interop
 
         [DllImport(PlayFabServicesLibName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("HRESULT")]
-        public static extern int PFAccountManagementClientUnlinkGameCenterAccountAsync([NativeTypeName("PFEntityHandle")] IntPtr entityHandle, [NativeTypeName("const PFAccountManagementUnlinkGameCenterAccountRequest *")] PFAccountManagementUnlinkGameCenterAccountRequest* request, XAsyncBlock* async);
+        public static extern int PFAccountManagementClientUnlinkGameCenterAccountAsync([NativeTypeName("PFEntityHandle")] IntPtr entityHandle, [NativeTypeName("const PFAccountManagementClientUnlinkGameCenterAccountRequest *")] PFAccountManagementClientUnlinkGameCenterAccountRequest* request, XAsyncBlock* async);
 
         [DllImport(PlayFabServicesLibName, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         [return: NativeTypeName("HRESULT")]

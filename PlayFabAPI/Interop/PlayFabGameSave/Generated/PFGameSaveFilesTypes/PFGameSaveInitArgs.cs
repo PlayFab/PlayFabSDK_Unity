@@ -10,7 +10,7 @@ namespace PlayFab.Interop
         [NativeTypeName("uint64_t")]
         public ulong options;
 
-#if UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN || UNITY_STANDALONE_LINUX
+#if UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN || UNITY_STANDALONE_LINUX || UNITY_PS5
         [NativeTypeName("const char *")]
         public sbyte* saveFolder;
 #endif

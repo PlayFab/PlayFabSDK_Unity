@@ -6,17 +6,18 @@ using System.Linq;
 using System.Reflection;
 using PlayFab;
 using PlayFab.Interop;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyCSharpSDK
 {
     public partial class SDK
     {
         // For storing high frequency objects
-        internal static ObjectPool objectPool;
+        internal static InteropObjectPool objectPool;
 
         static SDK()
         {
-            objectPool = new ObjectPool();
+            objectPool = new InteropObjectPool();
             // Limit is arbitrary
             objectPool.AddEntry<List<PARTY_STATE_CHANGE>>(4, new Type[] { });
             // PARTY_STATE_CHANGE_TYPE_ENDPOINT_MESSAGE_RECEIVED
@@ -31,12 +32,12 @@ namespace PartyCSharpSDK
             string titleId,
             out PARTY_HANDLE handle)
         {
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 unsafe
                 {
                     Interop.PARTY_HANDLE interopHandle;
-                    UTF8StringPtr titleIdUTF8Str = new UTF8StringPtr(titleId, dc);
+                    InteropUTF8StringPtr titleIdUTF8Str = new InteropUTF8StringPtr(titleId, dc);
                     PARTY_INITIALIZATION_CONFIGURATION initConfig = new PARTY_INITIALIZATION_CONFIGURATION(
                         titleIdUTF8Str,
                         XTaskQueueHandle.Null,
@@ -96,11 +97,11 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 var networkConfig = new Interop.PARTY_NETWORK_CONFIGURATION(networkConfiguration);
-                SizeT arrayCount;
-                var regionArray = Converters.ClassArrayToPtr<PARTY_REGION, Interop.PARTY_REGION>(regions, (x, xc) => new Interop.PARTY_REGION(x), dc, out arrayCount);
+                InteropSizeT arrayCount;
+                var regionArray = InteropConverters.ClassArrayToPtr<PARTY_REGION, Interop.PARTY_REGION>(regions, (x, xc) => new Interop.PARTY_REGION(x), dc, out arrayCount);
                 var inviteConfig = initialInvitationConfiguration == null
                     ? default(Interop.PARTY_INVITATION_CONFIGURATION)
                     : new Interop.PARTY_INVITATION_CONFIGURATION(initialInvitationConfiguration, dc);
@@ -110,7 +111,7 @@ namespace PartyCSharpSDK
                     asyncId = GCHandle.ToIntPtr(GCHandle.Alloc(asyncIdentifier));
                 }
 
-                var invitationIdentifier = dc.Add(new DisposableBuffer(checked(PartyConstants.c_maxInvitationIdentifierStringLength + 1))).IntPtr;
+                var invitationIdentifier = dc.Add(new InteropDisposableBuffer(checked(PartyConstants.c_maxInvitationIdentifierStringLength + 1))).IntPtr;
 
                 Interop.PARTY_NETWORK_DESCRIPTOR interopNetworkDescriptor;
                 unsafe
@@ -130,7 +131,7 @@ namespace PartyCSharpSDK
                 if (PartyError.SUCCEEDED(err))
                 {
                     networkDescriptor = new PARTY_NETWORK_DESCRIPTOR(interopNetworkDescriptor);
-                    appliedInitialInvitationIdentifier = Converters.PtrToStringUTF8(invitationIdentifier);
+                    appliedInitialInvitationIdentifier = InteropConverters.PtrToStringUTF8(invitationIdentifier);
                 }
                 else
                 {
@@ -323,7 +324,7 @@ namespace PartyCSharpSDK
             UInt32 error,
             out string errorMessage)
         {
-            UTF8StringPtr errorMessagePtr;
+            InteropUTF8StringPtr errorMessagePtr;
             UInt32 err = PFPInterop.PartyGetErrorMessage(
                 error,
                 out errorMessagePtr);
@@ -349,9 +350,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetArrayOfObjects<Interop.PARTY_HANDLE, Interop.PARTY_REGION, PARTY_REGION>(
+            return InteropMarshalHelpers.GetArrayOfObjects<Interop.PARTY_HANDLE, Interop.PARTY_REGION, PARTY_REGION, UInt32>(
                 PFPInterop.PartyGetRegions,
                 s => new PARTY_REGION(s),
+                PartyError.IsSuccess,
                 handle.InteropHandle,
                 out regionList);
         }
@@ -381,9 +383,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetArrayOfObjects<Interop.PARTY_HANDLE, Interop.PARTY_LOCAL_USER_HANDLE, PARTY_LOCAL_USER_HANDLE>(
+            return InteropMarshalHelpers.GetArrayOfObjects<Interop.PARTY_HANDLE, Interop.PARTY_LOCAL_USER_HANDLE, PARTY_LOCAL_USER_HANDLE, UInt32>(
                 PFPInterop.PartyGetLocalUsers,
                 s => new PARTY_LOCAL_USER_HANDLE(s),
+                PartyError.IsSuccess,
                 handle.InteropHandle,
                 out users);
         }
@@ -398,7 +401,7 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            UTF8StringPtr entityIdPtr;
+            InteropUTF8StringPtr entityIdPtr;
             UInt32 err = PFPInterop.PartyLocalUserGetEntityId(
                 localUser.InteropHandle,
                 out entityIdPtr);
@@ -420,8 +423,9 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetCustomContext<Interop.PARTY_LOCAL_USER_HANDLE>(
+            return InteropMarshalHelpers.GetCustomContext<Interop.PARTY_LOCAL_USER_HANDLE, UInt32>(
                 PFPInterop.PartyLocalUserGetCustomContext,
+                PartyError.IsSuccess,
                 localUser.InteropHandle,
                 out customContext);
         }
@@ -435,9 +439,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.SetCustomContext<Interop.PARTY_LOCAL_USER_HANDLE>(
+            return InteropMarshalHelpers.SetCustomContext<Interop.PARTY_LOCAL_USER_HANDLE, UInt32>(
                 PFPInterop.PartyLocalUserGetCustomContext,
                 PFPInterop.PartyLocalUserSetCustomContext,
+                PartyError.IsSuccess,
                 localUser.InteropHandle,
                 customContext);
         }
@@ -452,9 +457,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetArrayOfObjects<Interop.PARTY_HANDLE, Interop.PARTY_NETWORK_HANDLE, PARTY_NETWORK_HANDLE>(
+            return InteropMarshalHelpers.GetArrayOfObjects<Interop.PARTY_HANDLE, Interop.PARTY_NETWORK_HANDLE, PARTY_NETWORK_HANDLE, UInt32>(
                 PFPInterop.PartyGetNetworks,
                 s => new PARTY_NETWORK_HANDLE(s),
+                PartyError.IsSuccess,
                 handle.InteropHandle,
                 out networks);
         }
@@ -467,12 +473,12 @@ namespace PartyCSharpSDK
             UInt32 err = PartyError.UnsupportedPartyOption;
             if (option == PARTY_OPTION.PARTY_OPTION_LOCAL_UDP_SOCKET_BIND_ADDRESS)
             {
-                using (DisposableCollection dc = new DisposableCollection())
+                using (InteropDisposableCollection dc = new InteropDisposableCollection())
                 {
                     if (value != null && value.GetType() == typeof(PARTY_LOCAL_UDP_SOCKET_BIND_ADDRESS_CONFIGURATION))
                     {
-                        SizeT valueCount;
-                        var valuePtr = Converters.ClassArrayToPtr<PARTY_LOCAL_UDP_SOCKET_BIND_ADDRESS_CONFIGURATION, Interop.PARTY_LOCAL_UDP_SOCKET_BIND_ADDRESS_CONFIGURATION>(
+                        InteropSizeT valueCount;
+                        var valuePtr = InteropConverters.ClassArrayToPtr<PARTY_LOCAL_UDP_SOCKET_BIND_ADDRESS_CONFIGURATION, Interop.PARTY_LOCAL_UDP_SOCKET_BIND_ADDRESS_CONFIGURATION>(
                             new PARTY_LOCAL_UDP_SOCKET_BIND_ADDRESS_CONFIGURATION[] { (PARTY_LOCAL_UDP_SOCKET_BIND_ADDRESS_CONFIGURATION)value },
                             (x, d) => new Interop.PARTY_LOCAL_UDP_SOCKET_BIND_ADDRESS_CONFIGURATION(x),
                             dc,
@@ -560,9 +566,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetArrayOfObjects<Interop.PARTY_HANDLE, Interop.PARTY_CHAT_CONTROL_HANDLE, PARTY_CHAT_CONTROL_HANDLE>(
+            return InteropMarshalHelpers.GetArrayOfObjects<Interop.PARTY_HANDLE, Interop.PARTY_CHAT_CONTROL_HANDLE, PARTY_CHAT_CONTROL_HANDLE, UInt32>(
                 PFPInterop.PartyGetChatControls,
                 s => new PARTY_CHAT_CONTROL_HANDLE(s),
+                PartyError.IsSuccess,
                 handle.InteropHandle,
                 out chatControls);
         }
@@ -588,7 +595,7 @@ namespace PartyCSharpSDK
             UInt32 err = PFPInterop.PartyNetworkAuthenticateLocalUser(
                 network.InteropHandle,
                 localUser.InteropHandle,
-                Converters.StringToNullTerminatedUTF8ByteArray(invitationIdentifier),
+                InteropConverters.StringToNullTerminatedUTF8ByteArray(invitationIdentifier),
                 asyncId);
             if (PartyError.FAILED(err))
             {
@@ -638,7 +645,7 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 var inviteConfig = new Interop.PARTY_INVITATION_CONFIGURATION(invitationConfiguration, dc);
                 var asyncId = IntPtr.Zero;
@@ -716,9 +723,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetArrayOfObjects<Interop.PARTY_NETWORK_HANDLE, Interop.PARTY_CHAT_CONTROL_HANDLE, PARTY_CHAT_CONTROL_HANDLE>(
+            return InteropMarshalHelpers.GetArrayOfObjects<Interop.PARTY_NETWORK_HANDLE, Interop.PARTY_CHAT_CONTROL_HANDLE, PARTY_CHAT_CONTROL_HANDLE, UInt32>(
                 PFPInterop.PartyNetworkGetChatControls,
                 s => new PARTY_CHAT_CONTROL_HANDLE(s),
+                PartyError.IsSuccess,
                 network.InteropHandle,
                 out chatControls);
         }
@@ -752,8 +760,9 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetCustomContext<Interop.PARTY_NETWORK_HANDLE>(
+            return InteropMarshalHelpers.GetCustomContext<Interop.PARTY_NETWORK_HANDLE, UInt32>(
                 PFPInterop.PartyNetworkGetCustomContext,
+                PartyError.IsSuccess,
                 network.InteropHandle,
                 out customContext);
         }
@@ -767,9 +776,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.SetCustomContext<Interop.PARTY_NETWORK_HANDLE>(
+            return InteropMarshalHelpers.SetCustomContext<Interop.PARTY_NETWORK_HANDLE, UInt32>(
                 PFPInterop.PartyNetworkGetCustomContext,
                 PFPInterop.PartyNetworkSetCustomContext,
+                PartyError.IsSuccess,
                 network.InteropHandle,
                 customContext);
         }
@@ -784,9 +794,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetArrayOfObjects<Interop.PARTY_NETWORK_HANDLE, Interop.PARTY_DEVICE_HANDLE, PARTY_DEVICE_HANDLE>(
+            return InteropMarshalHelpers.GetArrayOfObjects<Interop.PARTY_NETWORK_HANDLE, Interop.PARTY_DEVICE_HANDLE, PARTY_DEVICE_HANDLE, UInt32>(
                 PFPInterop.PartyNetworkGetDevices,
                 s => new PARTY_DEVICE_HANDLE(s),
+                PartyError.IsSuccess,
                 network.InteropHandle,
                 out devices);
         }
@@ -801,9 +812,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetArrayOfObjects<Interop.PARTY_NETWORK_HANDLE, Interop.PARTY_ENDPOINT_HANDLE, PARTY_ENDPOINT_HANDLE>(
+            return InteropMarshalHelpers.GetArrayOfObjects<Interop.PARTY_NETWORK_HANDLE, Interop.PARTY_ENDPOINT_HANDLE, PARTY_ENDPOINT_HANDLE, UInt32>(
                 PFPInterop.PartyNetworkGetEndpoints,
                 s => new PARTY_ENDPOINT_HANDLE(s),
+                PartyError.IsSuccess,
                 network.InteropHandle,
                 out endpoints);
         }
@@ -818,9 +830,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetArrayOfObjects<Interop.PARTY_NETWORK_HANDLE, Interop.PARTY_INVITATION_HANDLE, PARTY_INVITATION_HANDLE>(
+            return InteropMarshalHelpers.GetArrayOfObjects<Interop.PARTY_NETWORK_HANDLE, Interop.PARTY_INVITATION_HANDLE, PARTY_INVITATION_HANDLE, UInt32>(
                 PFPInterop.PartyNetworkGetInvitations,
                 s => new PARTY_INVITATION_HANDLE(s),
+                PartyError.IsSuccess,
                 network.InteropHandle,
                 out invitations);
         }
@@ -835,9 +848,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetArrayOfObjects<Interop.PARTY_NETWORK_HANDLE, Interop.PARTY_LOCAL_USER_HANDLE, PARTY_LOCAL_USER_HANDLE>(
+            return InteropMarshalHelpers.GetArrayOfObjects<Interop.PARTY_NETWORK_HANDLE, Interop.PARTY_LOCAL_USER_HANDLE, PARTY_LOCAL_USER_HANDLE, UInt32>(
                 PFPInterop.PartyNetworkGetLocalUsers,
                 s => new PARTY_LOCAL_USER_HANDLE(s),
+                PartyError.IsSuccess,
                 network.InteropHandle,
                 out users);
         }
@@ -858,7 +872,7 @@ namespace PartyCSharpSDK
                     out configurationPtr);
             if (PartyError.SUCCEEDED(err))
             {
-                networkConfiguration = Converters.PtrToClass<PARTY_NETWORK_CONFIGURATION, Interop.PARTY_NETWORK_CONFIGURATION>(
+                networkConfiguration = InteropConverters.PtrToClass<PARTY_NETWORK_CONFIGURATION, Interop.PARTY_NETWORK_CONFIGURATION>(
                     configurationPtr,
                     s => new PARTY_NETWORK_CONFIGURATION(s));
             }
@@ -934,7 +948,7 @@ namespace PartyCSharpSDK
 
             UInt32 err = PFPInterop.PartyNetworkKickUser(
                 network.InteropHandle,
-                Converters.StringToNullTerminatedUTF8ByteArray(targetEntityId),
+                InteropConverters.StringToNullTerminatedUTF8ByteArray(targetEntityId),
                 asyncId);
             if (PartyError.FAILED(err))
             {
@@ -1056,7 +1070,7 @@ namespace PartyCSharpSDK
             }
 
             Interop.PARTY_NETWORK_DESCRIPTOR descriptorInterop = new Interop.PARTY_NETWORK_DESCRIPTOR(networkDescriptor);
-            using (DisposableBuffer buffer = new DisposableBuffer(PartyConstants.c_maxSerializedNetworkDescriptorStringLength + 1))
+            using (InteropDisposableBuffer buffer = new InteropDisposableBuffer(PartyConstants.c_maxSerializedNetworkDescriptorStringLength + 1))
             {
                 var serializedNetworkDescriptor = buffer.IntPtr;
                 unsafe
@@ -1067,7 +1081,7 @@ namespace PartyCSharpSDK
                 }
                 if (PartyError.SUCCEEDED(err))
                 {
-                    serializedNetworkDescriptorString = Converters.PtrToStringUTF8(serializedNetworkDescriptor);
+                    serializedNetworkDescriptorString = InteropConverters.PtrToStringUTF8(serializedNetworkDescriptor);
                 }
             }
 
@@ -1086,7 +1100,7 @@ namespace PartyCSharpSDK
 
             Interop.PARTY_NETWORK_DESCRIPTOR descriptorInterop;
             UInt32 err = PFPInterop.PartyDeserializeNetworkDescriptor(
-                Converters.StringToNullTerminatedUTF8ByteArray(serializedNetworkDescriptorString),
+                InteropConverters.StringToNullTerminatedUTF8ByteArray(serializedNetworkDescriptorString),
                 out descriptorInterop);
             if (PartyError.SUCCEEDED(err))
             {
@@ -1171,7 +1185,7 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            UTF8StringPtr entityIdPtr;
+            InteropUTF8StringPtr entityIdPtr;
             UInt32 err = PFPInterop.PartyInvitationGetCreatorEntityId(
                 invitation.InteropHandle,
                 out entityIdPtr);
@@ -1199,7 +1213,7 @@ namespace PartyCSharpSDK
                     out configurationPtr);
             if (PartyError.SUCCEEDED(err))
             {
-                configuration = Converters.PtrToClass<PARTY_INVITATION_CONFIGURATION, Interop.PARTY_INVITATION_CONFIGURATION>(
+                configuration = InteropConverters.PtrToClass<PARTY_INVITATION_CONFIGURATION, Interop.PARTY_INVITATION_CONFIGURATION>(
                     configurationPtr,
                     s => new PARTY_INVITATION_CONFIGURATION(s));
             }
@@ -1217,8 +1231,9 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetCustomContext<Interop.PARTY_INVITATION_HANDLE>(
+            return InteropMarshalHelpers.GetCustomContext<Interop.PARTY_INVITATION_HANDLE, UInt32>(
                 PFPInterop.PartyInvitationGetCustomContext,
+                PartyError.IsSuccess,
                 invitation.InteropHandle,
                 out customContext);
         }
@@ -1232,9 +1247,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.SetCustomContext<Interop.PARTY_INVITATION_HANDLE>(
+            return InteropMarshalHelpers.SetCustomContext<Interop.PARTY_INVITATION_HANDLE, UInt32>(
                 PFPInterop.PartyInvitationGetCustomContext,
                 PFPInterop.PartyInvitationSetCustomContext,
+                PartyError.IsSuccess,
                 invitation.InteropHandle,
                 customContext);
         }
@@ -1253,7 +1269,7 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 UInt32 propertyCount = 0;
                 var keyPtrs = IntPtr.Zero;
@@ -1271,13 +1287,13 @@ namespace PartyCSharpSDK
                             values.Add(pair.Value);
                         }
 
-                        SizeT size;
-                        keyPtrs = Converters.ClassArrayToPtr<string, UTF8StringPtr>(
+                        InteropSizeT size;
+                        keyPtrs = InteropConverters.ClassArrayToPtr<string, InteropUTF8StringPtr>(
                             keys.ToArray(),
-                            (x, d) => new UTF8StringPtr(x, d),
+                            (x, d) => new InteropUTF8StringPtr(x, d),
                             dc,
                             out size);
-                        valuePtrs = Converters.ClassArrayToPtr<Byte[], Interop.PARTY_DATA_BUFFER>(
+                        valuePtrs = InteropConverters.ClassArrayToPtr<Byte[], Interop.PARTY_DATA_BUFFER>(
                             values.ToArray(),
                             (x, d) => new Interop.PARTY_DATA_BUFFER(x, d),
                             dc,
@@ -1411,10 +1427,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
-                SizeT targetCount;
-                var targetPtrs = Converters.ClassArrayToPtr<PARTY_ENDPOINT_HANDLE, Interop.PARTY_ENDPOINT_HANDLE>(
+                InteropSizeT targetCount;
+                var targetPtrs = InteropConverters.ClassArrayToPtr<PARTY_ENDPOINT_HANDLE, Interop.PARTY_ENDPOINT_HANDLE>(
                     targetEndpoints,
                     (x, d) => x.InteropHandle,
                     dc,
@@ -1442,10 +1458,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
-                SizeT targetCount;
-                var targetPtrs = Converters.ClassArrayToPtr<PARTY_ENDPOINT_HANDLE, Interop.PARTY_ENDPOINT_HANDLE>(
+                InteropSizeT targetCount;
+                var targetPtrs = InteropConverters.ClassArrayToPtr<PARTY_ENDPOINT_HANDLE, Interop.PARTY_ENDPOINT_HANDLE>(
                     targetEndpoints,
                     (x, d) => x.InteropHandle,
                     dc,
@@ -1472,10 +1488,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
-                SizeT targetCount;
-                var targetPtrs = Converters.ClassArrayToPtr<PARTY_ENDPOINT_HANDLE, Interop.PARTY_ENDPOINT_HANDLE>(
+                InteropSizeT targetCount;
+                var targetPtrs = InteropConverters.ClassArrayToPtr<PARTY_ENDPOINT_HANDLE, Interop.PARTY_ENDPOINT_HANDLE>(
                     targetEndpoints,
                     (x, d) => x.InteropHandle,
                     dc,
@@ -1502,8 +1518,9 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetCustomContext<Interop.PARTY_ENDPOINT_HANDLE>(
+            return InteropMarshalHelpers.GetCustomContext<Interop.PARTY_ENDPOINT_HANDLE, UInt32>(
                 PFPInterop.PartyEndpointGetCustomContext,
+                PartyError.IsSuccess,
                 endpoint.InteropHandle,
                 out customContext);
         }
@@ -1517,9 +1534,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.SetCustomContext<Interop.PARTY_ENDPOINT_HANDLE>(
+            return InteropMarshalHelpers.SetCustomContext<Interop.PARTY_ENDPOINT_HANDLE, UInt32>(
                 PFPInterop.PartyEndpointGetCustomContext,
                 PFPInterop.PartyEndpointSetCustomContext,
+                PartyError.IsSuccess,
                 endpoint.InteropHandle,
                 customContext);
         }
@@ -1549,7 +1567,7 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            UTF8StringPtr entityIdPtr;
+            InteropUTF8StringPtr entityIdPtr;
             UInt32 err = PFPInterop.PartyEndpointGetEntityId(
                 endpoint.InteropHandle,
                 out entityIdPtr);
@@ -1655,8 +1673,9 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetCustomContext<Interop.PARTY_DEVICE_HANDLE>(
+            return InteropMarshalHelpers.GetCustomContext<Interop.PARTY_DEVICE_HANDLE, UInt32>(
                 PFPInterop.PartyDeviceGetCustomContext,
+                PartyError.IsSuccess,
                 device.InteropHandle,
                 out customContext);
         }
@@ -1670,9 +1689,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.SetCustomContext<Interop.PARTY_DEVICE_HANDLE>(
+            return InteropMarshalHelpers.SetCustomContext<Interop.PARTY_DEVICE_HANDLE, UInt32>(
                 PFPInterop.PartyDeviceGetCustomContext,
                 PFPInterop.PartyDeviceSetCustomContext,
+                PartyError.IsSuccess,
                 device.InteropHandle,
                 customContext);
         }
@@ -1693,7 +1713,7 @@ namespace PartyCSharpSDK
             Byte[] languageCodeByteArray = null;
             if (!String.IsNullOrEmpty(languageCode))
             {
-                languageCodeByteArray = Converters.StringToNullTerminatedUTF8ByteArray(languageCode);
+                languageCodeByteArray = InteropConverters.StringToNullTerminatedUTF8ByteArray(languageCode);
             }
 
             var asyncId = IntPtr.Zero;
@@ -1767,50 +1787,108 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetArrayOfObjects<Interop.PARTY_DEVICE_HANDLE, Interop.PARTY_CHAT_CONTROL_HANDLE, PARTY_CHAT_CONTROL_HANDLE>(
+            return InteropMarshalHelpers.GetArrayOfObjects<Interop.PARTY_DEVICE_HANDLE, Interop.PARTY_CHAT_CONTROL_HANDLE, PARTY_CHAT_CONTROL_HANDLE, UInt32>(
                 PFPInterop.PartyDeviceGetChatControls,
                 s => new PARTY_CHAT_CONTROL_HANDLE(s),
+                PartyError.IsSuccess,
                 device.InteropHandle,
                 out chatControls);
         }
 
         // PartyChatControl
-        public static UInt32 PartyChatControlSendText(
+        private const Int32 SendTextMaxStackItems = 64;
+
+        [ThreadStatic]
+        private static Byte[] sendTextUtf8Buffer;
+
+        public static unsafe UInt32 PartyChatControlSendText(
             PARTY_CHAT_CONTROL_HANDLE chatControl,
             PARTY_CHAT_CONTROL_HANDLE[] targetChatControls,
             string chatText,
             Byte[][] dataBuffers)
         {
-            UInt32 err;
             if (chatControl == null || targetChatControls == null || chatText == null)
             {
                 return PartyError.InvalidArg;
             }
 
-            using (DisposableCollection dc = new DisposableCollection())
+            Int32 targetCount = targetChatControls.Length;
+            Span<Interop.PARTY_CHAT_CONTROL_HANDLE> targets = targetCount <= SendTextMaxStackItems
+                ? stackalloc Interop.PARTY_CHAT_CONTROL_HANDLE[targetCount]
+                : new Interop.PARTY_CHAT_CONTROL_HANDLE[targetCount];
+            for (Int32 i = 0; i < targetCount; i++)
             {
-                SizeT targetCount;
-                var targetPtrs = Converters.ClassArrayToPtr<PARTY_CHAT_CONTROL_HANDLE, Interop.PARTY_CHAT_CONTROL_HANDLE>(
-                    targetChatControls,
-                    (x, d) => x.InteropHandle,
-                    dc,
-                    out targetCount);
-                SizeT bufferCount;
-                var bufferPtrs = Converters.ClassArrayToPtr<Byte[], Interop.PARTY_DATA_BUFFER>(
-                    dataBuffers,
-                    (x, d) => new Interop.PARTY_DATA_BUFFER(x, dc),
-                    dc,
-                    out bufferCount);
-                err = PFPInterop.PartyChatControlSendText(
-                    chatControl.InteropHandle,
-                    targetCount.ToUInt32(),
-                    targetPtrs,
-                    Converters.StringToNullTerminatedUTF8ByteArray(chatText),
-                    bufferCount.ToUInt32(),
-                    bufferPtrs);
+                targets[i] = targetChatControls[i].InteropHandle;
             }
 
-            return err;
+            Byte[] chatTextUtf8 = SendTextToNullTerminatedUTF8(chatText);
+
+            Int32 bufferCount = dataBuffers == null ? 0 : dataBuffers.Length;
+            Span<Interop.PARTY_DATA_BUFFER> buffers = bufferCount <= SendTextMaxStackItems
+                ? stackalloc Interop.PARTY_DATA_BUFFER[bufferCount]
+                : new Interop.PARTY_DATA_BUFFER[bufferCount];
+            Span<IntPtr> pins = bufferCount <= SendTextMaxStackItems
+                ? stackalloc IntPtr[bufferCount]
+                : new IntPtr[bufferCount];
+            Int32 pinCount = 0;
+            try
+            {
+                for (Int32 i = 0; i < bufferCount; i++)
+                {
+                    Byte[] dataBuffer = dataBuffers[i];
+                    UInt32 byteCount = checked((UInt32)dataBuffer.Length);
+                    IntPtr address = IntPtr.Zero;
+                    if (byteCount > 0)
+                    {
+                        GCHandle pin = GCHandle.Alloc(dataBuffer, GCHandleType.Pinned);
+                        pins[pinCount] = GCHandle.ToIntPtr(pin);
+                        pinCount++;
+                        address = pin.AddrOfPinnedObject();
+                    }
+
+                    buffers[i] = new Interop.PARTY_DATA_BUFFER(address, byteCount);
+                }
+
+                fixed (Interop.PARTY_CHAT_CONTROL_HANDLE* targetsPtr = targets)
+                fixed (Interop.PARTY_DATA_BUFFER* buffersPtr = buffers)
+                {
+                    return PFPInterop.PartyChatControlSendText(
+                        chatControl.InteropHandle,
+                        (UInt32)targetCount,
+                        (IntPtr)targetsPtr,
+                        chatTextUtf8,
+                        (UInt32)bufferCount,
+                        (IntPtr)buffersPtr);
+                }
+            }
+            finally
+            {
+                for (Int32 i = 0; i < pinCount; i++)
+                {
+                    GCHandle.FromIntPtr(pins[i]).Free();
+                }
+            }
+        }
+
+        private static Byte[] SendTextToNullTerminatedUTF8(string chatText)
+        {
+            if (chatText.Length > PartyConstants.c_maxChatTextMessageStringLength)
+            {
+                return InteropConverters.StringToNullTerminatedUTF8ByteArray(chatText);
+            }
+
+            Byte[] buffer = sendTextUtf8Buffer;
+            if (buffer == null)
+            {
+                Int32 maxByteCount = System.Text.Encoding.UTF8.GetMaxByteCount(
+                    PartyConstants.c_maxChatTextMessageStringLength);
+                buffer = new Byte[maxByteCount + 1];
+                sendTextUtf8Buffer = buffer;
+            }
+
+            Int32 textByteCount = System.Text.Encoding.UTF8.GetBytes(chatText, 0, chatText.Length, buffer, 0);
+            buffer[textByteCount] = 0;
+            return buffer;
         }
 
         public static UInt32 PartyChatControlSetAudioInput(
@@ -1827,7 +1905,7 @@ namespace PartyCSharpSDK
             Byte[] deviceSelectionByteArray = null;
             if (!String.IsNullOrEmpty(audioDeviceSelectionContext))
             {
-                deviceSelectionByteArray = Converters.StringToNullTerminatedUTF8ByteArray(audioDeviceSelectionContext);
+                deviceSelectionByteArray = InteropConverters.StringToNullTerminatedUTF8ByteArray(audioDeviceSelectionContext);
             }
 
             var asyncId = IntPtr.Zero;
@@ -1867,8 +1945,8 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            UTF8StringPtr contextStrPtr;
-            UTF8StringPtr deviceStrPtr;
+            InteropUTF8StringPtr contextStrPtr;
+            InteropUTF8StringPtr deviceStrPtr;
             UInt32 err = PFPInterop.PartyChatControlGetAudioInput(
                 chatControl.InteropHandle,
                 out audioDeviceSelectionType,
@@ -1897,7 +1975,7 @@ namespace PartyCSharpSDK
             Byte[] deviceSelectionByteArray = null;
             if (!String.IsNullOrEmpty(audioDeviceSelectionContext))
             {
-                deviceSelectionByteArray = Converters.StringToNullTerminatedUTF8ByteArray(audioDeviceSelectionContext);
+                deviceSelectionByteArray = InteropConverters.StringToNullTerminatedUTF8ByteArray(audioDeviceSelectionContext);
             }
 
             var asyncId = IntPtr.Zero;
@@ -1937,8 +2015,8 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            UTF8StringPtr contextStrPtr;
-            UTF8StringPtr deviceStrPtr;
+            InteropUTF8StringPtr contextStrPtr;
+            InteropUTF8StringPtr deviceStrPtr;
             UInt32 err = PFPInterop.PartyChatControlGetAudioOutput(
                 chatControl.InteropHandle,
                 out audioDeviceSelectionType,
@@ -2216,8 +2294,9 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetCustomContext<Interop.PARTY_CHAT_CONTROL_HANDLE>(
+            return InteropMarshalHelpers.GetCustomContext<Interop.PARTY_CHAT_CONTROL_HANDLE, UInt32>(
                 PFPInterop.PartyChatControlGetCustomContext,
+                PartyError.IsSuccess,
                 chatControl.InteropHandle,
                 out customContext);
         }
@@ -2231,9 +2310,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.SetCustomContext<Interop.PARTY_CHAT_CONTROL_HANDLE>(
+            return InteropMarshalHelpers.SetCustomContext<Interop.PARTY_CHAT_CONTROL_HANDLE, UInt32>(
                 PFPInterop.PartyChatControlGetCustomContext,
                 PFPInterop.PartyChatControlSetCustomContext,
+                PartyError.IsSuccess,
                 chatControl.InteropHandle,
                 customContext);
         }
@@ -2248,7 +2328,7 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            UTF8StringPtr stringPtr;
+            InteropUTF8StringPtr stringPtr;
             UInt32 err = PFPInterop.PartyChatControlGetLanguage(
                 chatControl.InteropHandle,
                 out stringPtr);
@@ -2273,7 +2353,7 @@ namespace PartyCSharpSDK
             Byte[] languageCodeByteArray = null;
             if (!String.IsNullOrEmpty(languageCode))
             {
-                languageCodeByteArray = Converters.StringToNullTerminatedUTF8ByteArray(languageCode);
+                languageCodeByteArray = InteropConverters.StringToNullTerminatedUTF8ByteArray(languageCode);
             }
 
             var asyncId = IntPtr.Zero;
@@ -2365,7 +2445,7 @@ namespace PartyCSharpSDK
             UInt32 err = PFPInterop.PartyChatControlSynthesizeTextToSpeech(
                 chatControl.InteropHandle,
                 type,
-                Converters.StringToNullTerminatedUTF8ByteArray(textToSynthesize),
+                InteropConverters.StringToNullTerminatedUTF8ByteArray(textToSynthesize),
                 asyncId);
             if (PartyError.FAILED(err))
             {
@@ -2446,7 +2526,7 @@ namespace PartyCSharpSDK
             UInt32 err = PFPInterop.PartyChatControlSetTextToSpeechProfile(
                 chatControl.InteropHandle,
                 type,
-                Converters.StringToNullTerminatedUTF8ByteArray(profileIdentifier),
+                InteropConverters.StringToNullTerminatedUTF8ByteArray(profileIdentifier),
                 asyncId);
             if (PartyError.FAILED(err))
             {
@@ -2519,9 +2599,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetArrayOfObjects<Interop.PARTY_CHAT_CONTROL_HANDLE, Interop.PARTY_TEXT_TO_SPEECH_PROFILE_HANDLE, PARTY_TEXT_TO_SPEECH_PROFILE_HANDLE>(
+            return InteropMarshalHelpers.GetArrayOfObjects<Interop.PARTY_CHAT_CONTROL_HANDLE, Interop.PARTY_TEXT_TO_SPEECH_PROFILE_HANDLE, PARTY_TEXT_TO_SPEECH_PROFILE_HANDLE, UInt32>(
                 PFPInterop.PartyChatControlGetAvailableTextToSpeechProfiles,
                 s => new PARTY_TEXT_TO_SPEECH_PROFILE_HANDLE(s),
+                PartyError.IsSuccess,
                 chatControl.InteropHandle,
                 out profiles);
         }
@@ -2536,8 +2617,9 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetCustomContext<Interop.PARTY_TEXT_TO_SPEECH_PROFILE_HANDLE>(
+            return InteropMarshalHelpers.GetCustomContext<Interop.PARTY_TEXT_TO_SPEECH_PROFILE_HANDLE, UInt32>(
                 PFPInterop.PartyTextToSpeechProfileGetCustomContext,
+                PartyError.IsSuccess,
                 profile.InteropHandle,
                 out customContext);
         }
@@ -2551,9 +2633,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.SetCustomContext<Interop.PARTY_TEXT_TO_SPEECH_PROFILE_HANDLE>(
+            return InteropMarshalHelpers.SetCustomContext<Interop.PARTY_TEXT_TO_SPEECH_PROFILE_HANDLE, UInt32>(
                 PFPInterop.PartyTextToSpeechProfileGetCustomContext,
                 PFPInterop.PartyTextToSpeechProfileSetCustomContext,
+                PartyError.IsSuccess,
                 profile.InteropHandle,
                 customContext);
         }
@@ -2584,7 +2667,7 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            UTF8StringPtr identifierPtr;
+            InteropUTF8StringPtr identifierPtr;
             UInt32 err = PFPInterop.PartyTextToSpeechProfileGetIdentifier(
                 profile.InteropHandle,
                 out identifierPtr);
@@ -2606,7 +2689,7 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            UTF8StringPtr stringPtr;
+            InteropUTF8StringPtr stringPtr;
             UInt32 err = PFPInterop.PartyTextToSpeechProfileGetLanguageCode(
                 profile.InteropHandle,
                 out stringPtr);
@@ -2628,7 +2711,7 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            UTF8StringPtr stringPtr;
+            InteropUTF8StringPtr stringPtr;
             UInt32 err = PFPInterop.PartyTextToSpeechProfileGetName(
                 profile.InteropHandle,
                 out stringPtr);
@@ -2716,9 +2799,10 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetArrayOfObjects<Interop.PARTY_CHAT_CONTROL_HANDLE, Interop.PARTY_NETWORK_HANDLE, PARTY_NETWORK_HANDLE>(
+            return InteropMarshalHelpers.GetArrayOfObjects<Interop.PARTY_CHAT_CONTROL_HANDLE, Interop.PARTY_NETWORK_HANDLE, PARTY_NETWORK_HANDLE, UInt32>(
                 PFPInterop.PartyChatControlGetNetworks,
                 s => new PARTY_NETWORK_HANDLE(s),
+                PartyError.IsSuccess,
                 chatControl.InteropHandle,
                 out networks);
         }
@@ -2733,7 +2817,7 @@ namespace PartyCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            UTF8StringPtr stringPtr;
+            InteropUTF8StringPtr stringPtr;
             UInt32 err = PFPInterop.PartyChatControlGetEntityId(
                 chatControl.InteropHandle,
                 out stringPtr);

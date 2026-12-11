@@ -27,6 +27,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using PlayFab.InteropWrapper.Shared;
 
     public class PFLobbyCreateConfiguration
     {
@@ -42,8 +43,8 @@ namespace PlayFab.InteropWrapper.Multiplayer
             this.OwnerMigrationPolicy = (PFLobbyOwnerMigrationPolicy)interopStruct.ownerMigrationPolicy;
             this.AccessPolicy = (PFLobbyAccessPolicy)interopStruct.accessPolicy;
 
-            string[] searchPropertyKeys = Converters.StringPtrToArray(interopStruct.searchPropertyKeys, interopStruct.searchPropertyCount);
-            string[] searchPropertyValues = Converters.StringPtrToArray(interopStruct.searchPropertyValues, interopStruct.searchPropertyCount);
+            string[] searchPropertyKeys = InteropConverters.StringPtrToArray(interopStruct.searchPropertyKeys, interopStruct.searchPropertyCount);
+            string[] searchPropertyValues = InteropConverters.StringPtrToArray(interopStruct.searchPropertyValues, interopStruct.searchPropertyCount);
             if (searchPropertyKeys.Length == searchPropertyValues.Length)
             {
                 this.SearchProperties = Enumerable.Range(0, searchPropertyKeys.Length).ToDictionary(
@@ -55,8 +56,8 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 throw new IndexOutOfRangeException("searchPropertyKeys and searchPropertyValues don't have same length");
             }
 
-            string[] lobbyPropertyKeys = Converters.StringPtrToArray(interopStruct.lobbyPropertyKeys, interopStruct.lobbyPropertyCount);
-            string[] lobbyPropertyValues = Converters.StringPtrToArray(interopStruct.lobbyPropertyValues, interopStruct.lobbyPropertyCount);
+            string[] lobbyPropertyKeys = InteropConverters.StringPtrToArray(interopStruct.lobbyPropertyKeys, interopStruct.lobbyPropertyCount);
+            string[] lobbyPropertyValues = InteropConverters.StringPtrToArray(interopStruct.lobbyPropertyValues, interopStruct.lobbyPropertyCount);
             if (lobbyPropertyKeys.Length == lobbyPropertyValues.Length)
             {
                 this.LobbyProperties = Enumerable.Range(0, lobbyPropertyKeys.Length).ToDictionary(
@@ -79,7 +80,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
         public IDictionary<string, string> LobbyProperties { get; set; }
 
-        internal unsafe Interop.Multiplayer.PFLobbyCreateConfiguration* ToPointer(DisposableCollection disposableCollection)
+        internal unsafe Interop.Multiplayer.PFLobbyCreateConfiguration* ToPointer(InteropDisposableCollection disposableCollection)
         {
             Interop.Multiplayer.PFLobbyCreateConfiguration interopPtr = new Interop.Multiplayer.PFLobbyCreateConfiguration();
 
@@ -87,16 +88,16 @@ namespace PlayFab.InteropWrapper.Multiplayer
             interopPtr.ownerMigrationPolicy = (Interop.Multiplayer.PFLobbyOwnerMigrationPolicy)this.OwnerMigrationPolicy;
             interopPtr.accessPolicy = (Interop.Multiplayer.PFLobbyAccessPolicy)this.AccessPolicy;
 
-            SizeT count;
+            InteropSizeT count;
             interopPtr.searchPropertyCount = Convert.ToUInt32(this.SearchProperties.Count);
-            interopPtr.searchPropertyKeys = (sbyte**)Converters.StringArrayToUTF8StringArray(this.SearchProperties.Keys.ToArray(), disposableCollection, out count);
-            interopPtr.searchPropertyValues = (sbyte**)Converters.StringArrayToUTF8StringArray(this.SearchProperties.Values.ToArray(), disposableCollection, out count);
+            interopPtr.searchPropertyKeys = (sbyte**)InteropConverters.StringArrayToUTF8StringArray(this.SearchProperties.Keys.ToArray(), disposableCollection, out count);
+            interopPtr.searchPropertyValues = (sbyte**)InteropConverters.StringArrayToUTF8StringArray(this.SearchProperties.Values.ToArray(), disposableCollection, out count);
 
             interopPtr.lobbyPropertyCount = Convert.ToUInt32(this.LobbyProperties.Count);
-            interopPtr.lobbyPropertyKeys = (sbyte**)Converters.StringArrayToUTF8StringArray(this.LobbyProperties.Keys.ToArray(), disposableCollection, out count);
-            interopPtr.lobbyPropertyValues = (sbyte**)Converters.StringArrayToUTF8StringArray(this.LobbyProperties.Values.ToArray(), disposableCollection, out count);
+            interopPtr.lobbyPropertyKeys = (sbyte**)InteropConverters.StringArrayToUTF8StringArray(this.LobbyProperties.Keys.ToArray(), disposableCollection, out count);
+            interopPtr.lobbyPropertyValues = (sbyte**)InteropConverters.StringArrayToUTF8StringArray(this.LobbyProperties.Values.ToArray(), disposableCollection, out count);
 
-            return (Interop.Multiplayer.PFLobbyCreateConfiguration*)Converters.StructToPtr<Interop.Multiplayer.PFLobbyCreateConfiguration>(interopPtr, disposableCollection);
+            return (Interop.Multiplayer.PFLobbyCreateConfiguration*)InteropConverters.StructToPtr<Interop.Multiplayer.PFLobbyCreateConfiguration>(interopPtr, disposableCollection);
         }
     }
 }

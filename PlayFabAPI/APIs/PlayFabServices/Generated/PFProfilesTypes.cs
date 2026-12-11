@@ -19,6 +19,17 @@ namespace PlayFab
     }
 
     /// <summary>
+    /// StatisticAggregationMethod enum.
+    /// </summary>
+    public enum PFStatisticAggregationMethod : uint
+    {
+        Last = Interop.PFStatisticAggregationMethod.Last,
+        Min = Interop.PFStatisticAggregationMethod.Min,
+        Max = Interop.PFStatisticAggregationMethod.Max,
+        Sum = Interop.PFStatisticAggregationMethod.Sum
+    }
+
+    /// <summary>
     /// PFProfilesGetEntityProfileRequest data model. Given an entity type and entity identifier will retrieve
     /// the profile from the entity store. If the profile being retrieved is the caller's, then the read operation
     /// is consistent, if not it is an inconsistent read. An inconsistent read means that we do not guarantee
@@ -45,6 +56,11 @@ namespace PlayFab
         /// </summary>
         public PFEntityKey? Entity;
 
+        /// <summary>
+        /// Determines whether the entity statistics will be returned in the entity profile. Default is false.
+        /// </summary>
+        public bool IncludeStatistics;
+
         internal unsafe static void ToInterop(PFProfilesGetEntityProfileRequest self, Interop.PFProfilesGetEntityProfileRequest* interop, InteropWrapper.DisposableBuffer buffer)
         {
             *interop = default;
@@ -66,6 +82,8 @@ namespace PlayFab
                 interop->entity = (Interop.PFEntityKey*)buffer.AddBuffer(sizeof(Interop.PFEntityKey));
                 PFEntityKey.ToInterop(self.Entity.Value, interop->entity, buffer);
             }
+
+            interop->includeStatistics = InteropWrapper.WrapperHelpers.BoolToInterop(self.IncludeStatistics);
 
         }
     }
@@ -324,6 +342,71 @@ namespace PlayFab
     }
 
     /// <summary>
+    /// PFStatisticColumn data model.
+    /// </summary>
+    public struct PFStatisticColumn
+    {
+        /// <summary>
+        /// Aggregation method for calculating new value of a statistic.
+        /// </summary>
+        public PFStatisticAggregationMethod AggregationMethod;
+
+        /// <summary>
+        /// Name of the statistic column, as originally configured.
+        /// </summary>
+        public string Name;
+
+        internal unsafe PFStatisticColumn(Interop.PFStatisticColumn interop)
+        {
+
+            AggregationMethod = (PFStatisticAggregationMethod)(interop.aggregationMethod);
+
+            Name = InteropWrapper.WrapperHelpers.InteropToString(interop.name)!;
+
+        }
+
+        internal unsafe static void ToInterop(PFStatisticColumn self, Interop.PFStatisticColumn* interop, InteropWrapper.DisposableBuffer buffer)
+        {
+            *interop = default;
+
+            interop->aggregationMethod = (Interop.PFStatisticAggregationMethod)self.AggregationMethod;
+
+            InteropWrapper.WrapperHelpers.StringToInterop(self.Name, &interop->name, buffer);
+
+        }
+    }
+
+    /// <summary>
+    /// PFStatisticColumnCollection data model.
+    /// </summary>
+    public struct PFStatisticColumnCollection
+    {
+        /// <summary>
+        /// (Optional) Columns for the statistic defining the aggregation method for each column.
+        /// </summary>
+        public PFStatisticColumn[]? Columns;
+
+        internal unsafe PFStatisticColumnCollection(Interop.PFStatisticColumnCollection interop)
+        {
+
+            Columns = (interop.columns == null) ? null : InteropWrapper.WrapperHelpers.InteropPointerArrayToArray(interop.columns, interop.columnsCount, elem => new PFStatisticColumn(elem));
+
+        }
+
+        internal unsafe static void ToInterop(PFStatisticColumnCollection self, Interop.PFStatisticColumnCollection* interop, InteropWrapper.DisposableBuffer buffer)
+        {
+            *interop = default;
+
+            if (self.Columns != null)
+            {
+                InteropWrapper.WrapperHelpers.ArrayToInterop(self.Columns, &interop->columns, buffer, PFStatisticColumn.ToInterop);
+                interop->columnsCount = (uint)self.Columns.Length;
+            }
+
+        }
+    }
+
+    /// <summary>
     /// PFProfilesEntityProfileBody data model.
     /// </summary>
     public struct PFProfilesEntityProfileBody
@@ -392,6 +475,11 @@ namespace PlayFab
         public Dictionary<string, PFEntityStatisticValue>? Statistics;
 
         /// <summary>
+        /// (Optional) A mapping of statistic name to the columns defined in the corresponding definition.
+        /// </summary>
+        public Dictionary<string, PFStatisticColumnCollection>? StatisticsColumnDetails;
+
+        /// <summary>
         /// The version number of the profile in persistent storage at the time of the read. Used for optional
         /// optimistic concurrency during update.
         /// </summary>
@@ -423,6 +511,8 @@ namespace PlayFab
             Permissions = (interop.permissions == null) ? null : InteropWrapper.WrapperHelpers.InteropPointerArrayToArray(interop.permissions, interop.permissionsCount, elem => new PFProfilesEntityPermissionStatement(elem));
 
             Statistics = (interop.statistics == null) ? null : InteropWrapper.WrapperHelpers.InteropToDictionary(interop.statistics, interop.statisticsCount, pair => (InteropWrapper.WrapperHelpers.InteropToString(pair.key), new PFEntityStatisticValue(*pair.value)));
+
+            StatisticsColumnDetails = (interop.statisticsColumnDetails == null) ? null : InteropWrapper.WrapperHelpers.InteropToDictionary(interop.statisticsColumnDetails, interop.statisticsColumnDetailsCount, pair => (InteropWrapper.WrapperHelpers.InteropToString(pair.key), new PFStatisticColumnCollection(*pair.value)));
 
             VersionNumber = interop.versionNumber;
 
@@ -517,6 +607,19 @@ namespace PlayFab
                 interop->statisticsCount = (uint)self.Statistics.Count;
             }
 
+            if (self.StatisticsColumnDetails != null)
+            {
+                InteropWrapper.WrapperHelpers.DictionaryToStructInterop(self.StatisticsColumnDetails, &interop->statisticsColumnDetails, buffer, (KeyValuePair<string, PFStatisticColumnCollection> pair, InteropWrapper.DisposableBuffer buffer) =>
+                {
+                    sbyte* keyBuf;
+                    InteropWrapper.WrapperHelpers.StringToInterop(pair.Key, &keyBuf, buffer);
+                    Interop.PFStatisticColumnCollection* valueBuf = (Interop.PFStatisticColumnCollection*)buffer.AddBuffer(sizeof(Interop.PFStatisticColumnCollection));
+                    PFStatisticColumnCollection.ToInterop(pair.Value, valueBuf, buffer);
+                    return new Interop.PFStatisticColumnCollectionDictionaryEntry{ key = keyBuf, value = valueBuf };
+                });
+                interop->statisticsColumnDetailsCount = (uint)self.StatisticsColumnDetails.Count;
+            }
+
             interop->versionNumber = self.VersionNumber;
 
         }
@@ -564,6 +667,11 @@ namespace PlayFab
         /// </summary>
         public PFEntityKey[] Entities;
 
+        /// <summary>
+        /// Determines whether the entity statistics will be returned in the entity profile. Default is false.
+        /// </summary>
+        public bool IncludeStatistics;
+
         internal unsafe static void ToInterop(PFProfilesGetEntityProfilesRequest self, Interop.PFProfilesGetEntityProfilesRequest* interop, InteropWrapper.DisposableBuffer buffer)
         {
             *interop = default;
@@ -582,6 +690,8 @@ namespace PlayFab
 
             InteropWrapper.WrapperHelpers.ArrayToInterop(self.Entities, &interop->entities, buffer, PFEntityKey.ToInterop);
             interop->entitiesCount = (uint)self.Entities.Length;
+
+            interop->includeStatistics = InteropWrapper.WrapperHelpers.BoolToInterop(self.IncludeStatistics);
 
         }
     }

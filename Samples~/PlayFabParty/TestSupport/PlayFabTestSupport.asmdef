@@ -1,0 +1,14 @@
+{
+    "name": "PlayFabTestSupport",
+    "rootNamespace": "PlayFab.Tests",
+    "references": ["PlayFabAssembly"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

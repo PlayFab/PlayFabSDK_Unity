@@ -1,43 +1,25 @@
 ﻿using System;
-using System.Collections.Generic;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyCSharpSDK
 {
     public class DisposableCollection : IDisposable
     {
-        public DisposableCollection()
+        private readonly InteropDisposableCollection disposables = new InteropDisposableCollection();
+
+        internal InteropDisposableCollection Disposables
         {
-            this.disposables = new List<IDisposable>();
+            get { return this.disposables; }
         }
 
         public void Dispose()
         {
-            this.Dispose(isDisposing: true);
-            GC.SuppressFinalize(this);
-        }
-
-        private void Dispose(bool isDisposing)
-        {
-            foreach (DisposableBuffer disposable in disposables)
-            {
-                if (disposable != null)
-                {
-                    disposable.Dispose();
-                }
-            }
-        }
-
-        ~DisposableCollection()
-        {
-            this.Dispose(isDisposing: false);
+            this.disposables.Dispose();
         }
 
         public T Add<T>(T disposable) where T : IDisposable
         {
-            this.disposables.Add(disposable);
-            return disposable;
+            return this.disposables.Add(disposable);
         }
-
-        private readonly List<IDisposable> disposables;
     }
 }

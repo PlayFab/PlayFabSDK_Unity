@@ -1066,6 +1066,14 @@ namespace PlayFab
     public struct PFStatisticsStatisticUpdate
     {
         /// <summary>
+        /// (Optional) A list of entities to which the statistic update must be aggregated to, in addition to
+        /// the entity being updated. For example, for Group stats where the stat value is aggregated based on
+        /// the group members, this would refer to the Group entity. For a community stat that's aggregated at
+        /// the Title, it is not required to populate this property (Title is the default).
+        /// </summary>
+        public PFEntityKey[]? AggregationTargetEntityKeys;
+
+        /// <summary>
         /// (Optional) Arbitrary metadata to store along side the statistic, will be returned by all Leaderboard
         /// APIs.
         /// </summary>
@@ -1093,6 +1101,8 @@ namespace PlayFab
         internal unsafe PFStatisticsStatisticUpdate(Interop.PFStatisticsStatisticUpdate interop)
         {
 
+            AggregationTargetEntityKeys = (interop.aggregationTargetEntityKeys == null) ? null : InteropWrapper.WrapperHelpers.InteropPointerArrayToArray(interop.aggregationTargetEntityKeys, interop.aggregationTargetEntityKeysCount, elem => new PFEntityKey(elem));
+
             Metadata = (interop.metadata == null) ? null : InteropWrapper.WrapperHelpers.InteropToString(interop.metadata);
 
             Name = InteropWrapper.WrapperHelpers.InteropToString(interop.name)!;
@@ -1106,6 +1116,12 @@ namespace PlayFab
         internal unsafe static void ToInterop(PFStatisticsStatisticUpdate self, Interop.PFStatisticsStatisticUpdate* interop, InteropWrapper.DisposableBuffer buffer)
         {
             *interop = default;
+
+            if (self.AggregationTargetEntityKeys != null)
+            {
+                InteropWrapper.WrapperHelpers.ArrayToInterop(self.AggregationTargetEntityKeys, &interop->aggregationTargetEntityKeys, buffer, PFEntityKey.ToInterop);
+                interop->aggregationTargetEntityKeysCount = (uint)self.AggregationTargetEntityKeys.Length;
+            }
 
             if (self.Metadata != null)
             {

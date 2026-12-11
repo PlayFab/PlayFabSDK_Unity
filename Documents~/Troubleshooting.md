@@ -103,7 +103,7 @@ if (result.Failed()
 
 ### Game Save APIs are unavailable
 
-- Game Save APIs are compiled for Windows Editor, Windows standalone, and GDK-supported builds.
+- Game Save APIs are compiled for Windows Editor, Windows standalone, GDK-supported builds, and PlayStation 5. Game Save is not currently available for Nintendo Switch 2.
 - Use a `PFLocalUser`; Game Save APIs do not operate directly on `PFPlayerEntity`.
 - Install `com.unity.microsoft.gdk` when using XUser-backed local users.
 

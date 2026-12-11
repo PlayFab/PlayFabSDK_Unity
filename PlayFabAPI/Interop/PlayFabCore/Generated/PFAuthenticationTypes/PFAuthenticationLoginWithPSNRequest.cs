@@ -5,6 +5,9 @@ namespace PlayFab.Interop
         [NativeTypeName("const char *")]
         public sbyte* authCode;
 
+        [NativeTypeName("const char *")]
+        public sbyte* authVersion;
+
         public byte createAccount;
 
         [NativeTypeName("const struct PFStringDictionaryEntry *")]

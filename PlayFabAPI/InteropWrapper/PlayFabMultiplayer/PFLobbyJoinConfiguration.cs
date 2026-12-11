@@ -27,6 +27,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using PlayFab.InteropWrapper.Shared;
 
     public class PFLobbyJoinConfiguration
     {
@@ -37,8 +38,8 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
         internal unsafe PFLobbyJoinConfiguration(Interop.Multiplayer.PFLobbyJoinConfiguration interopStruct)
         {
-            string[] memberPropertyKeys = Converters.StringPtrToArray(interopStruct.memberPropertyKeys, interopStruct.memberPropertyCount);
-            string[] memberPropertyValues = Converters.StringPtrToArray(interopStruct.memberPropertyValues, interopStruct.memberPropertyCount);
+            string[] memberPropertyKeys = InteropConverters.StringPtrToArray(interopStruct.memberPropertyKeys, interopStruct.memberPropertyCount);
+            string[] memberPropertyValues = InteropConverters.StringPtrToArray(interopStruct.memberPropertyValues, interopStruct.memberPropertyCount);
             if (memberPropertyKeys.Length == memberPropertyValues.Length)
             {
                 this.MemberProperties = Enumerable.Range(0, memberPropertyKeys.Length).ToDictionary(
@@ -53,16 +54,16 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
         public IDictionary<string, string> MemberProperties { get; set; }
 
-        internal unsafe Interop.Multiplayer.PFLobbyJoinConfiguration* ToPointer(DisposableCollection disposableCollection)
+        internal unsafe Interop.Multiplayer.PFLobbyJoinConfiguration* ToPointer(InteropDisposableCollection disposableCollection)
         {
             Interop.Multiplayer.PFLobbyJoinConfiguration interopPtr = new Interop.Multiplayer.PFLobbyJoinConfiguration();
 
-            SizeT count;
+            InteropSizeT count;
             interopPtr.memberPropertyCount = Convert.ToUInt32(this.MemberProperties.Count);
-            interopPtr.memberPropertyKeys = (sbyte**)Converters.StringArrayToUTF8StringArray(this.MemberProperties.Keys.ToArray(), disposableCollection, out count);
-            interopPtr.memberPropertyValues = (sbyte**)Converters.StringArrayToUTF8StringArray(this.MemberProperties.Values.ToArray(), disposableCollection, out count);
+            interopPtr.memberPropertyKeys = (sbyte**)InteropConverters.StringArrayToUTF8StringArray(this.MemberProperties.Keys.ToArray(), disposableCollection, out count);
+            interopPtr.memberPropertyValues = (sbyte**)InteropConverters.StringArrayToUTF8StringArray(this.MemberProperties.Values.ToArray(), disposableCollection, out count);
 
-            return (Interop.Multiplayer.PFLobbyJoinConfiguration*)Converters.StructToPtr(interopPtr, disposableCollection);
+            return (Interop.Multiplayer.PFLobbyJoinConfiguration*)InteropConverters.StructToPtr(interopPtr, disposableCollection);
         }
     }
 }

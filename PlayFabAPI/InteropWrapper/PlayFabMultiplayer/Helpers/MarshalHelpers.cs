@@ -1,8 +1,7 @@
 ﻿namespace PlayFab.InteropWrapper.Multiplayer
 {
     using System;
-    using System.Collections.Generic;
-    using System.Runtime.InteropServices;
+    using PlayFab.InteropWrapper.Shared;
     using PlayFab.Multiplayer;
 
     public static class MarshalHelpers
@@ -16,19 +15,11 @@
             InteropHandle handle,
             out object customContext)
         {
-            customContext = null;
-            IntPtr contextPtr;
-            int err = getContextFunc(handle, out contextPtr);
-            if (LobbyError.SUCCEEDED(err))
-            {
-                if (contextPtr != IntPtr.Zero)
-                {
-                    GCHandle contextGcHandle = GCHandle.FromIntPtr(contextPtr);
-                    customContext = (object)contextGcHandle.Target;
-                }
-            }
-
-            return err;
+            return InteropMarshalHelpers.GetCustomContext<InteropHandle, int>(
+                getContextFunc.Invoke,
+                LobbyError.IsSuccess,
+                handle,
+                out customContext);
         }
 
         public static int SetCustomContext<InteropHandle>(
@@ -37,62 +28,26 @@
             InteropHandle handle,
             object customContext)
         {
-            // Get the current context pointer and release on completion
-            IntPtr contextPtrOld;
-            int err = getContextFunc(
+            return InteropMarshalHelpers.SetCustomContext<InteropHandle, int>(
+                getContextFunc.Invoke,
+                setContextFunc,
+                LobbyError.IsSuccess,
                 handle,
-                out contextPtrOld);
-            if (LobbyError.SUCCEEDED(err))
-            {
-                var contextPtr = IntPtr.Zero;
-                if (customContext != null)
-                {
-                    contextPtr = GCHandle.ToIntPtr(GCHandle.Alloc(customContext));
-                }
-
-                err = setContextFunc(
-                    handle,
-                    contextPtr);
-                if (LobbyError.SUCCEEDED(err))
-                {
-                    if (contextPtrOld != IntPtr.Zero)
-                    {
-                        GCHandle contextGcHandle = GCHandle.FromIntPtr(contextPtrOld);
-                        contextGcHandle.Free();
-                    }
-                }
-                else
-                {
-                    if (contextPtr != IntPtr.Zero)
-                    {
-                        GCHandle contextGcHandle = GCHandle.FromIntPtr(contextPtr);
-                        contextGcHandle.Free();
-                    }
-                }
-            }
-
-            return err;
+                customContext);
         }
 
-        public static unsafe int GetArrayOfObjects<InputInteropHandle, IntermediaObject, OutputObject>(
+        public static int GetArrayOfObjects<InputInteropHandle, IntermediaObject, OutputObject>(
             GetHandlesFun<InputInteropHandle> getHandlesFun,
             Func<IntermediaObject, OutputObject> ctorFun,
             InputInteropHandle inputHandle,
             out OutputObject[] outputHandles)
         {
-            outputHandles = null;
-            uint handleCount;
-            IntPtr handles;
-            int err = getHandlesFun(inputHandle, out handleCount, out handles);
-            if (LobbyError.SUCCEEDED(err))
-            {
-                outputHandles = Converters.PtrToClassArray<OutputObject, IntermediaObject>(
-                    handles,
-                    handleCount,
-                    ctorFun);
-            }
-
-            return err;
+            return InteropMarshalHelpers.GetArrayOfObjects<InputInteropHandle, IntermediaObject, OutputObject, int>(
+                getHandlesFun.Invoke,
+                ctorFun,
+                LobbyError.IsSuccess,
+                inputHandle,
+                out outputHandles);
         }
     }
 }

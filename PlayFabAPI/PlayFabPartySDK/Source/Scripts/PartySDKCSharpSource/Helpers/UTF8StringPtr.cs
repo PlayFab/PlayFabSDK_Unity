@@ -1,5 +1,5 @@
-﻿using System;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyCSharpSDK
 {
@@ -14,32 +14,14 @@ namespace PartyCSharpSDK
         /// </summary>
         public UTF8StringPtr(string str, DisposableCollection disposableCollection)
         {
-            if (str == null)
-            {
-                this.pointer = IntPtr.Zero;
-            }
-            else
-            {
-                byte[] utf8Bytes = Converters.StringToNullTerminatedUTF8ByteArray(str);
-                DisposableBuffer buffer = new DisposableBuffer(utf8Bytes.Length);
-                Marshal.Copy(source: utf8Bytes, startIndex: 0, destination: buffer.IntPtr, length: utf8Bytes.Length);
-                disposableCollection.Add(buffer);
-                this.pointer = buffer.IntPtr;
-            }
+            this.pointer = new InteropUTF8StringPtr(str, disposableCollection?.Disposables);
         }
 
         public string GetString()
         {
-            if (this.pointer == IntPtr.Zero)
-            {
-                return null;
-            }
-            else
-            {
-                return Converters.PtrToStringUTF8(this.pointer);
-            }
+            return this.pointer.GetString();
         }
 
-        private IntPtr pointer;
+        private InteropUTF8StringPtr pointer;
     }
 }

@@ -19,5 +19,8 @@ namespace PlayFab.Interop
 
         [NativeTypeName("const char *")]
         public sbyte* PSNUserId;
+
+        [NativeTypeName("const char *")]
+        public sbyte* sandboxId;
     }
 }

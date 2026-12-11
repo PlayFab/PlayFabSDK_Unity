@@ -25,6 +25,7 @@
 namespace PlayFab.InteropWrapper.Multiplayer
 {
     using System;
+    using PlayFab.InteropWrapper.Shared;
 
     public class PFLobbyConsts
     {
@@ -58,7 +59,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
         private static string ConvertReadOnlySpanToString(ReadOnlySpan<byte> span)
         {
-            return Converters.ByteArrayToString(span.ToArray());
+            return InteropConverters.ByteArrayToString(span.ToArray());
         }
     }
 }

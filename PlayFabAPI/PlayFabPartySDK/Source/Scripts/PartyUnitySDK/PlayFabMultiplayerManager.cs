@@ -135,6 +135,11 @@ namespace PlayFab.Party
 #if BUILD_XBL_PLUGIN && MICROSOFT_GDK_SUPPORT
         private XGR.XUserHandle _xboxUser = null;
 #endif
+#if BUILD_XBL_PLUGIN
+        private const float _RESUME_NETWORK_CHECK_INTERVAL_SECONDS = 0.25f;
+        private bool _isResumeWaitingForNetwork = false;
+        private float _nextResumeNetworkCheckTime = 0f;
+#endif
 
         private void Awake()
         {
@@ -169,6 +174,13 @@ namespace PlayFab.Party
         {
 #if UNITY_SWITCH && !UNITY_EDITOR
             _SwitchNetworkState();
+#endif
+#if BUILD_XBL_PLUGIN
+            ResumeWhenNetworkIsReady();
+            if (_isResumeWaitingForNetwork)
+            {
+                return;
+            }
 #endif
             if (_playFabMultiplayerManagerState >= _InternalPlayFabMultiplayerManagerState.Initialized)
             {
@@ -527,8 +539,53 @@ namespace PlayFab.Party
         public void Resume()
         {
             _LogInfo("PlayFabMultiplayerManager:Resume()");
+#if BUILD_XBL_PLUGIN
+            if (IsNotInitializedState() && ShouldWaitForNetworkInitialization())
+            {
+                InitializeManagedState();
+                _LogInfo("PlayFabMultiplayerManager:Resume() waits for the networking stack.");
+                _isResumeWaitingForNetwork = true;
+                _nextResumeNetworkCheckTime = Time.unscaledTime + _RESUME_NETWORK_CHECK_INTERVAL_SECONDS;
+                return;
+            }
+#endif
             InitializeImpl();
         }
+
+#if BUILD_XBL_PLUGIN
+        private void ResumeWhenNetworkIsReady()
+        {
+            if (!_isResumeWaitingForNetwork || Time.unscaledTime < _nextResumeNetworkCheckTime)
+            {
+                return;
+            }
+            if (ShouldWaitForNetworkInitialization())
+            {
+                _nextResumeNetworkCheckTime = Time.unscaledTime + _RESUME_NETWORK_CHECK_INTERVAL_SECONDS;
+                return;
+            }
+            _isResumeWaitingForNetwork = false;
+            _LogInfo("PlayFabMultiplayerManager: the networking stack is ready, so Party initializes again.");
+            StartNativeParty();
+        }
+
+        private static bool ShouldWaitForNetworkInitialization()
+        {
+            try
+            {
+                int hr = XGR.SDK.XNetworkingGetConnectivityHint(out XGR.XNetworkingConnectivityHint hint);
+                return hr >= 0 && hint != null && !hint.NetworkInitialized;
+            }
+            catch (DllNotFoundException)
+            {
+                return false;
+            }
+            catch (EntryPointNotFoundException)
+            {
+                return false;
+            }
+        }
+#endif
 
         /// <summary>
         /// Suspends execution of Party.
@@ -730,8 +787,6 @@ namespace PlayFab.Party
             return startsWithSequence;
         }
 
-        // GC allocation fix: this runs for every received data message, so the prefix is compared in place, without
-        // allocating. A message shorter than the prefix, or of 128 bytes or more, is never an internal message.
         private bool IsInternalMessage(IntPtr messageBuffer, uint messageSize)
         {
             int prefixLength = _INTERNAL_EXCHANGE_REQUEST_MESSAGE_PREFIX.Length;
@@ -766,6 +821,26 @@ namespace PlayFab.Party
                 }
             }
             return null;
+        }
+
+        private PlayFabPlayer GetPlayerByEndpoint(PARTY_ENDPOINT_HANDLE endpoint)
+        {
+            IntPtr handle = endpoint != null ? endpoint.InteropHandle.handle : IntPtr.Zero;
+            if (_remotePlayers != null && handle != IntPtr.Zero)
+            {
+                foreach (PlayFabPlayer remotePlayer in _remotePlayers)
+                {
+                    PARTY_ENDPOINT_HANDLE playerEndpoint = remotePlayer._endPointHandle;
+                    if (playerEndpoint != null && playerEndpoint.InteropHandle.handle == handle)
+                    {
+                        return remotePlayer;
+                    }
+                }
+            }
+
+            string entityId = string.Empty;
+            PartySucceeded(SDK.PartyEndpointGetEntityId(endpoint, out entityId));
+            return GetPlayerByEntityId(entityId);
         }
 
         // The following functions allow us to convert between the API which takes a list of PlayFabPlayers
@@ -852,6 +927,12 @@ namespace PlayFab.Party
             {
                 return;
             }
+            InitializeManagedState();
+            StartNativeParty();
+        }
+
+        private void InitializeManagedState()
+        {
             _playFabMultiplayerManagerState = _InternalPlayFabMultiplayerManagerState.PendingInitialization;
 
             if (!_logLevelSetByUser)
@@ -859,28 +940,7 @@ namespace PlayFab.Party
                 _logLevel = LogLevelType.Minimal;
             }
 
-#if UNITY_EDITOR
-            // We always clear the old party handle between play and pause to make sure
-            // the developer is in a good state.
-            EditorApplication.playModeStateChanged += HandlePlayModeStateChanged;
-            string partyHandleValueAsString = EditorPrefs.GetString("_microsoftPlayFabPartyHandle", string.Empty);
-            if (!string.IsNullOrEmpty(partyHandleValueAsString))
-            {
-                long partyHandleValue = Convert.ToInt64(partyHandleValueAsString);
-                PARTY_HANDLE oldPartyHandle = new PARTY_HANDLE(partyHandleValue);
-                bool cleanupSucceeded = PartySucceeded(SDK.PartyCleanup(oldPartyHandle));
-                if (cleanupSucceeded)
-                {
-                    EditorPrefs.DeleteKey("_microsoftPlayFabPartyHandle");
-                }
-            }
-#endif
-
-#if BUILD_XBL_PLUGIN
-            _platformPolicyProvider = PlayFabChatXboxLivePolicyProvider.Get();
-#else
             _platformPolicyProvider = null;
-#endif
 
             _defaultSendOptions =
             PARTY_SEND_MESSAGE_OPTIONS.PARTY_SEND_MESSAGE_OPTIONS_GUARANTEED_DELIVERY |
@@ -915,6 +975,31 @@ namespace PlayFab.Party
             {
                 _LogError(_ErrorMessageMissingPlayFabTitleId);
             }
+        }
+
+        private void StartNativeParty()
+        {
+#if UNITY_EDITOR
+            // We always clear the old party handle between play and pause to make sure
+            // the developer is in a good state.
+            EditorApplication.playModeStateChanged += HandlePlayModeStateChanged;
+            string partyHandleValueAsString = EditorPrefs.GetString("_microsoftPlayFabPartyHandle", string.Empty);
+            if (!string.IsNullOrEmpty(partyHandleValueAsString))
+            {
+                long partyHandleValue = Convert.ToInt64(partyHandleValueAsString);
+                PARTY_HANDLE oldPartyHandle = new PARTY_HANDLE(partyHandleValue);
+                bool cleanupSucceeded = PartySucceeded(SDK.PartyCleanup(oldPartyHandle));
+                if (cleanupSucceeded)
+                {
+                    EditorPrefs.DeleteKey("_microsoftPlayFabPartyHandle");
+                }
+            }
+#endif
+
+#if BUILD_XBL_PLUGIN
+            _platformPolicyProvider = PlayFabChatXboxLivePolicyProvider.Get();
+#endif
+
             uint errorCode = SDK.PartyInitialize(TitleId, out _partyHandle);
             if (PartySucceeded(errorCode))
             {
@@ -951,6 +1036,13 @@ namespace PlayFab.Party
                     _playFabMultiplayerManagerState = _InternalPlayFabMultiplayerManagerState.NotInitialized;
                 }
             }
+#if BUILD_XBL_PLUGIN
+            if (_isResumeWaitingForNetwork)
+            {
+                _isResumeWaitingForNetwork = false;
+                _playFabMultiplayerManagerState = _InternalPlayFabMultiplayerManagerState.NotInitialized;
+            }
+#endif
 
             _isLeaveNetworkInProgress = false;
 
@@ -2069,8 +2161,6 @@ namespace PlayFab.Party
                 {
                     foreach (PARTY_STATE_CHANGE stateChange in _partyStateChanges)
                     {
-                        // GC allocation fix: this runs for every state change. Check the level before building
-                        // the text, so no string and no boxed enum are made at the default level (Minimal).
                         if (_IsInfoLogEnabled())
                         {
                             _LogInfo("Party State change: " + stateChange.StateChangeType.ToString());
@@ -2459,10 +2549,7 @@ namespace PlayFab.Party
                             case PARTY_STATE_CHANGE_TYPE.PARTY_STATE_CHANGE_TYPE_ENDPOINT_MESSAGE_RECEIVED:
                                 {
                                     var stateChangeConverted = (PARTY_ENDPOINT_MESSAGE_RECEIVED_STATE_CHANGE)stateChange;
-                                    var remoteEndpoint = stateChangeConverted.senderEndpoint;
-                                    string newPlayerEntityId = string.Empty;
-                                    PartySucceeded(SDK.PartyEndpointGetEntityId(remoteEndpoint, out newPlayerEntityId));
-                                    PlayFabPlayer fromPlayer = GetPlayerByEntityId(newPlayerEntityId) as PlayFabPlayer;
+                                    PlayFabPlayer fromPlayer = GetPlayerByEndpoint(stateChangeConverted.senderEndpoint);
                                     if (fromPlayer != null)
                                     {
                                         bool internalPlatformMessage = false;

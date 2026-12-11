@@ -27,6 +27,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using PlayFab.InteropWrapper.Shared;
 
     public class PFMatchmakingTicketConfiguration
     {
@@ -51,11 +52,11 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
         public List<PFEntityKey> MembersToMatchWith { get; set; }
 
-        internal unsafe Interop.Multiplayer.PFMatchmakingTicketConfiguration* ToPointer(DisposableCollection disposableCollection)
+        internal unsafe Interop.Multiplayer.PFMatchmakingTicketConfiguration* ToPointer(InteropDisposableCollection disposableCollection)
         {
             Interop.Multiplayer.PFMatchmakingTicketConfiguration interopPtr = new Interop.Multiplayer.PFMatchmakingTicketConfiguration();
 
-            UTF8StringPtr queueNamePtr = new UTF8StringPtr(this.QueueName, disposableCollection);
+            InteropUTF8StringPtr queueNamePtr = new InteropUTF8StringPtr(this.QueueName, disposableCollection);
 
             interopPtr.timeoutInSeconds = this.TimeoutInSeconds;
             interopPtr.queueName = queueNamePtr.Pointer;
@@ -65,8 +66,8 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 Interop.PFEntityKey[] membersToMatchWith = new Interop.PFEntityKey[this.MembersToMatchWith.Count];
                 for (int i = 0; i < this.MembersToMatchWith.Count; i++)
                 {
-                    UTF8StringPtr idPtr = new UTF8StringPtr(this.MembersToMatchWith[i].Id, disposableCollection);
-                    UTF8StringPtr typePtr = new UTF8StringPtr(this.MembersToMatchWith[i].Type, disposableCollection);
+                    InteropUTF8StringPtr idPtr = new InteropUTF8StringPtr(this.MembersToMatchWith[i].Id, disposableCollection);
+                    InteropUTF8StringPtr typePtr = new InteropUTF8StringPtr(this.MembersToMatchWith[i].Type, disposableCollection);
                     membersToMatchWith[i].id = idPtr.Pointer;
                     membersToMatchWith[i].type = typePtr.Pointer;
                 }
@@ -74,13 +75,13 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 fixed (Interop.PFEntityKey* membersToMatchWithArray = &membersToMatchWith[0])
                 {
                     interopPtr.membersToMatchWith = membersToMatchWithArray;
-                    return (Interop.Multiplayer.PFMatchmakingTicketConfiguration*)Converters.StructToPtr<Interop.Multiplayer.PFMatchmakingTicketConfiguration>(interopPtr, disposableCollection);
+                    return (Interop.Multiplayer.PFMatchmakingTicketConfiguration*)InteropConverters.StructToPtr<Interop.Multiplayer.PFMatchmakingTicketConfiguration>(interopPtr, disposableCollection);
                 }
             }
             else
             {
                 interopPtr.membersToMatchWith = null;
-                return (Interop.Multiplayer.PFMatchmakingTicketConfiguration*)Converters.StructToPtr<Interop.Multiplayer.PFMatchmakingTicketConfiguration>(interopPtr, disposableCollection);
+                return (Interop.Multiplayer.PFMatchmakingTicketConfiguration*)InteropConverters.StructToPtr<Interop.Multiplayer.PFMatchmakingTicketConfiguration>(interopPtr, disposableCollection);
             }
         }
     }

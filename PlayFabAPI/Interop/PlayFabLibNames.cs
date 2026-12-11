@@ -4,6 +4,9 @@ namespace PlayFab.Interop
     {
 #if MICROSOFT_GDK_SUPPORT && (UNITY_GAMECORE_XBOXSERIES || UNITY_GAMECORE_XBOXONE) && !UNITY_EDITOR
         private const string XGameRuntimeLibName = "__Internal";
+#elif (UNITY_PS5 || UNITY_SWITCH2 || UNITY_OUNCE) && !UNITY_EDITOR
+        // On PS5 and Switch 2, XGameRuntime isn't needed, but the XAsync functions are, and those definitions are in LibHttpClient.
+        private const string XGameRuntimeLibName = LibHttpClientLibName;
 #else
         private const string XGameRuntimeLibName = "XGameRuntime.Thunks";
 #endif

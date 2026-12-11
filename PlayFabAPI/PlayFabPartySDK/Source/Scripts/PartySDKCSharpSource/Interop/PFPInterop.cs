@@ -2,6 +2,7 @@
 using System.Runtime.InteropServices;
 using UnityEngine.SocialPlatforms.Impl;
 using PlayFab;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyCSharpSDK.Interop
 {
@@ -9,7 +10,7 @@ namespace PartyCSharpSDK.Interop
     {
 #if MICROSOFT_GDK_SUPPORT && !UNITY_EDITOR
         const string ThunkDllName = "Party";
-#elif UNITY_SWITCH && !UNITY_EDITOR
+#elif (UNITY_SWITCH || UNITY_SWITCH2 || UNITY_OUNCE) && !UNITY_EDITOR
         const string ThunkDllName = "Party";
 #elif UNITY_IOS && !UNITY_EDITOR
         const string ThunkDllName = "__Internal";
@@ -27,12 +28,31 @@ namespace PartyCSharpSDK.Interop
         const string ThunkDllName = "Party";
 #endif
 
+#if (UNITY_PS5 || UNITY_SWITCH2 || UNITY_OUNCE) && !UNITY_EDITOR
+        private static partial UInt32 InitializePlatform();
+#endif
+
+        internal unsafe static UInt32 PartyInitialize(
+            PARTY_INITIALIZATION_CONFIGURATION* initArgs,
+            out PARTY_HANDLE handle)
+        {
+#if (UNITY_PS5 || UNITY_SWITCH2 || UNITY_OUNCE) && !UNITY_EDITOR
+            UInt32 result = InitializePlatform();
+            if (result != 0)
+            {
+                handle = default;
+                return result;
+            }
+#endif
+            return PartyInitializeNative(initArgs, out handle);
+        }
+
         //PartyInitialize(
         //    const PARTY_INITIALIZATION_CONFIGURATION* initArgs,
         //    _Outptr_ PARTY_HANDLE* handle
         //    );
-        [DllImport(ThunkDllName, CallingConvention = CallingConvention.StdCall)]
-        internal unsafe static extern UInt32 PartyInitialize(
+        [DllImport(ThunkDllName, EntryPoint = "PartyInitialize", CallingConvention = CallingConvention.StdCall)]
+        private unsafe static extern UInt32 PartyInitializeNative(
             PARTY_INITIALIZATION_CONFIGURATION* initArgs,
             out PARTY_HANDLE handle);
 
@@ -95,7 +115,7 @@ namespace PartyCSharpSDK.Interop
         [DllImport(ThunkDllName, CallingConvention = CallingConvention.StdCall)]
         internal static extern UInt32 PartyInvitationGetCreatorEntityId(
             PARTY_INVITATION_HANDLE invitation,
-            out UTF8StringPtr entityId);
+            out InteropUTF8StringPtr entityId);
 
         //PartySynchronizeMessagesBetweenEndpoints(
         //    PARTY_HANDLE handle,
@@ -179,7 +199,7 @@ namespace PartyCSharpSDK.Interop
         [DllImport(ThunkDllName, CallingConvention = CallingConvention.StdCall)]
         internal static extern UInt32 PartyLocalUserGetEntityId(
             PARTY_LOCAL_USER_HANDLE localUser,
-            out UTF8StringPtr entityId);
+            out InteropUTF8StringPtr entityId);
 
         //PartySetMemoryCallbacks(
         //    _In_ PARTY_MEM_ALLOC_FUNC allocateMemoryCallback,
@@ -288,7 +308,7 @@ namespace PartyCSharpSDK.Interop
         [DllImport(ThunkDllName, CallingConvention = CallingConvention.StdCall)]
         internal static extern UInt32 PartyGetErrorMessage(
             UInt32 error,
-            out UTF8StringPtr errorMessage);
+            out InteropUTF8StringPtr errorMessage);
 
         //PartyGetThreadAffinityMask(
         //    PARTY_THREAD_ID threadId,

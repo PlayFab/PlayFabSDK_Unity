@@ -73,13 +73,13 @@ namespace PlayFab
 
         /// <summary>
         /// Retrieves an array of player segment definitions. Results from this can be used in subsequent API
-        /// calls such as GetPlayersInSegment which requires a Segment ID. While segment names can change the
+        /// calls such as ExportPlayersInSegment which requires a Segment ID. While segment names can change the
         /// ID for that segment will not change.
         /// </summary>
         /// <returns>A task which will provide the result code for this API operation and a PFSegmentsGetAllSegmentsResult.</returns>
         /// <remarks>
         /// This API is available on Windows, Linux, and macOS.
-        /// Request has no paramaters. See also ServerGetPlayersInSegmentAsync.
+        /// Request has no paramaters. See also ServerExportPlayersInSegmentAsync, ServerGetSegmentExportAsync.
         ///
         /// When the asynchronous task is complete, call <see cref="PFSegmentsServerGetAllSegmentsGetResultSize"/>
         /// and <see cref="PFSegmentsServerGetAllSegmentsGetResult"/> to get the result.

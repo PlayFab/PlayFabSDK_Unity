@@ -1,42 +1,30 @@
 ﻿using System;
-using System.Runtime.InteropServices;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyCSharpSDK
 {
     public class DisposableBuffer : IDisposable
     {
+        private readonly InteropDisposableBuffer buffer;
+
         public DisposableBuffer()
         {
-            // Null buffer.
-            this.IntPtr = IntPtr.Zero;
-            GC.SuppressFinalize(this);
+            this.buffer = new InteropDisposableBuffer();
         }
 
         public DisposableBuffer(Int32 size)
         {
-            this.IntPtr = Marshal.AllocHGlobal(size);
+            this.buffer = new InteropDisposableBuffer(size);
         }
 
         public void Dispose()
         {
-            this.Dispose(isDisposing: true);
-            GC.SuppressFinalize(this);
+            this.buffer.Dispose();
         }
 
-        private void Dispose(bool isDisposing)
+        public IntPtr IntPtr
         {
-            if (this.IntPtr != IntPtr.Zero)
-            {
-                Marshal.FreeHGlobal(this.IntPtr);
-                this.IntPtr = IntPtr.Zero;
-            }
+            get { return this.buffer.IntPtr; }
         }
-
-        ~DisposableBuffer()
-        {
-            this.Dispose(isDisposing: false);
-        }
-
-        public IntPtr IntPtr { get; private set; }
     }
 }

@@ -30,6 +30,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System.Runtime.InteropServices;
     using PlayFab.Interop.Multiplayer;
     using PlayFab.Multiplayer;
+    using PlayFab.InteropWrapper.Shared;
 
     public struct LobbyStateChangeCollection
     {
@@ -42,7 +43,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
     {
         static PFMultiplayer()
         {
-            ObjPool = new PlayFab.Multiplayer.ObjectPool();
+            ObjPool = new InteropObjectPool();
 
             // Limit is arbitrary
             ObjPool.AddEntry<List<PFLobbyStateChange>>(4, new Type[] { });
@@ -50,7 +51,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
         }
 
         // For storing high frequency objects
-        internal static PlayFab.Multiplayer.ObjectPool ObjPool { get; set; }
+        internal static InteropObjectPool ObjPool { get; set; }
 
         public static int PFMultiplayerStartProcessingLobbyStateChanges(
             PFMultiplayerHandle handle,
@@ -131,7 +132,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
             object asyncIdentifier,
             out PFLobbyHandle lobby)
         {
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -179,7 +180,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
             bool preventRejoin,
             object asyncContext)
         {
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -209,7 +210,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
             IDictionary<string, string> memberProperties,
             object asyncContext)
         {
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -219,10 +220,10 @@ namespace PlayFab.InteropWrapper.Multiplayer
                         asyncContextPtr = GCHandle.ToIntPtr(GCHandle.Alloc(asyncContext));
                     }
 
-                    SizeT count;
+                    InteropSizeT count;
                     uint memberPropertyCount = Convert.ToUInt32(memberProperties.Count);
-                    var memberPropertyKeys = (sbyte**)Converters.StringArrayToUTF8StringArray(memberProperties.Keys.ToArray(), dc, out count);
-                    var memberPropertyValues = (sbyte**)Converters.StringArrayToUTF8StringArray(memberProperties.Values.ToArray(), dc, out count);
+                    var memberPropertyKeys = (sbyte**)InteropConverters.StringArrayToUTF8StringArray(memberProperties.Keys.ToArray(), dc, out count);
+                    var memberPropertyValues = (sbyte**)InteropConverters.StringArrayToUTF8StringArray(memberProperties.Values.ToArray(), dc, out count);
 
                     int err = Methods.PFLobbyAddMemberWithEntityHandle(
                         lobby.InteropHandle,
@@ -244,7 +245,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
             object asyncContext,
             out PFLobbyHandle lobby)
         {
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -254,7 +255,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                         asyncContextPtr = GCHandle.ToIntPtr(GCHandle.Alloc(asyncContext));
                     }
 
-                    UTF8StringPtr connectionStringPtr = new UTF8StringPtr(connectionString, dc);
+                    InteropUTF8StringPtr connectionStringPtr = new InteropUTF8StringPtr(connectionString, dc);
                     PFLobby* lobbyPtr = null;
                     int err = Methods.PFMultiplayerJoinLobbyWithEntityHandle(
                         handle.InteropHandle,
@@ -286,7 +287,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
             object asyncContext,
             out PFLobbyHandle lobby)
         {
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 IntPtr asyncContextPtr = IntPtr.Zero;
                 if (asyncContext != null)
@@ -296,7 +297,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
                 unsafe
                 {
-                    UTF8StringPtr arrangementStringPtr = new UTF8StringPtr(arrangementString, dc);
+                    InteropUTF8StringPtr arrangementStringPtr = new InteropUTF8StringPtr(arrangementString, dc);
                     PFLobby* lobbyPtr = null;
                     int err = Methods.PFMultiplayerJoinArrangedLobbyWithEntityHandle(
                         handle.InteropHandle,
@@ -326,7 +327,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
             PFLobbySearchConfiguration searchConfiguration,
             object asyncContext)
         {
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 IntPtr asyncContextPtr = IntPtr.Zero;
                 if (asyncContext != null)
@@ -350,7 +351,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
             PFMultiplayerHandle handle, 
             PFEntityHandle listeningEntity)
         {
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -366,7 +367,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
             PFMultiplayerHandle handle, 
             PFEntityHandle listeningEntityHandle)
         {
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -383,7 +384,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
             PFEntityKey listeningEntity,
             out PFLobbyInviteListenerStatus status)
         {
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 unsafe
                 {

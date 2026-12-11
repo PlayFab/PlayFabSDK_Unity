@@ -1,6 +1,6 @@
 // Copyright (c) Microsoft Corporation
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
-#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN || MICROSOFT_GDK_SUPPORT
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN || MICROSOFT_GDK_SUPPORT || UNITY_PS5
 namespace PlayFab
 {
     // GameSave specific error codes
@@ -56,7 +56,7 @@ namespace PlayFab
         /// </summary>
         public PFGameSaveInitOptions Options;
 
-#if UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN || UNITY_STANDALONE_LINUX
+#if UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN || UNITY_STANDALONE_LINUX || UNITY_PS5
         /// <summary>
         /// On some platforms, the game can store save files in various locations (e.g. My Docs, local app data, etc)
         /// On those platforms, this lets the game specify where save files are stored.
@@ -72,7 +72,7 @@ namespace PlayFab
 
             interop->options = (ulong)self.Options;
 
-#if UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN || UNITY_STANDALONE_LINUX
+#if UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN || UNITY_STANDALONE_LINUX || UNITY_PS5
             if (self.SaveFolder != null)
             {
                 InteropWrapper.WrapperHelpers.StringToInterop(self.SaveFolder, &interop->saveFolder, buffer);

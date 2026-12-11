@@ -29,6 +29,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System.Runtime.InteropServices;
     using PlayFab.Interop.Multiplayer;
     using PlayFab.Multiplayer;
+    using PlayFab.InteropWrapper.Shared;
 
     public struct MatchmakingStateChangeCollection
     {
@@ -47,13 +48,13 @@ namespace PlayFab.InteropWrapper.Multiplayer
             object asyncIdentifier,
             out PFMatchmakingTicketHandle handle)
         {
-            using (var disposableCollection = new DisposableCollection())
+            using (var disposableCollection = new InteropDisposableCollection())
             {
                 unsafe
                 {
                     Interop.Multiplayer.PFMatchmakingTicket* matchTicketHandle;
 
-                    sbyte*[] localUserAttributesPtrs = Converters.StringArrayToPtr(localUserAttributes, disposableCollection);
+                    sbyte*[] localUserAttributesPtrs = InteropConverters.StringArrayToPtr(localUserAttributes, disposableCollection);
                     IntPtr[] interopHandles = new IntPtr[localUserHandles.Length];
                     for (int i = 0; i < localUserHandles.Length; i++)
                     {
@@ -104,13 +105,13 @@ namespace PlayFab.InteropWrapper.Multiplayer
             object asyncIdentifier,
             out PFMatchmakingTicketHandle handle)
         {
-            using (var disposableCollection = new DisposableCollection())
+            using (var disposableCollection = new InteropDisposableCollection())
             {
                 unsafe
                 {
                     Interop.Multiplayer.PFMatchmakingTicket* matchTicketHandle;
 
-                    sbyte*[] localUserAttributesPtrs = Converters.StringArrayToPtr(localUserAttributes, disposableCollection);
+                    sbyte*[] localUserAttributesPtrs = InteropConverters.StringArrayToPtr(localUserAttributes, disposableCollection);
                     IntPtr[] interopHandles = new IntPtr[localUserHandles.Length];
                     for (int i = 0; i < localUserHandles.Length; i++)
                     {
@@ -127,8 +128,8 @@ namespace PlayFab.InteropWrapper.Multiplayer
                     {
                         fixed (sbyte** localUserAttributesPtrsArray = &localUserAttributesPtrs[0])
                         {
-                            UTF8StringPtr ticketIdPtr = new UTF8StringPtr(ticketId, disposableCollection);
-                            UTF8StringPtr queueNamePtr = new UTF8StringPtr(queueName, disposableCollection);
+                            InteropUTF8StringPtr ticketIdPtr = new InteropUTF8StringPtr(ticketId, disposableCollection);
+                            InteropUTF8StringPtr queueNamePtr = new InteropUTF8StringPtr(queueName, disposableCollection);
                             int err = Methods.PFMultiplayerJoinMatchmakingTicketFromIdWithEntityHandles(
                                 multiplayer.InteropHandle,
                                 (uint)localUserHandles.Length,
@@ -159,6 +160,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
             PFMultiplayerHandle multiplayer,
             PFMatchmakingTicketHandle matchTicketHandle)
         {
+            PFMatchmakingTicketSetCustomContext(matchTicketHandle, null);
             unsafe
             {
                 int err = Methods.PFMultiplayerDestroyMatchmakingTicket(
@@ -208,7 +210,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 int err = Methods.PFMatchmakingTicketGetTicketId(matchTicketHandle.InteropHandle, &ticketIdPtr);
                 if (LobbyError.SUCCEEDED(err))
                 {
-                    ticketId = Converters.PtrToStringUTF8(ticketIdPtr);
+                    ticketId = InteropConverters.PtrToStringUTF8(ticketIdPtr);
                 }
 
                 return err;
@@ -246,7 +248,6 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 {
                     var handle = GCHandle.FromIntPtr(new IntPtr(contextPtr));
                     customContext = handle.Target;
-                    handle.Free();
                 }
 
                 return err;

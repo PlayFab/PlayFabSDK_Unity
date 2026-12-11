@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using PartyXBLCSharpSDK.Interop;
 using PartyCSharpSDK;
 using System.Text;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyXBLCSharpSDK
 {
@@ -12,11 +13,11 @@ namespace PartyXBLCSharpSDK
         private const UInt32 PartyErrorXblChatUserAlreadyExists = 0x5001;
 
         // For storing high frequency objects
-        internal static ObjectPool objectPool;
+        internal static InteropObjectPool objectPool;
 
         static XBLSDK()
         {
-            objectPool = new ObjectPool();
+            objectPool = new InteropObjectPool();
             objectPool.AddEntry<List<PARTY_XBL_STATE_CHANGE>>(4, new Type[] { });
         }
 
@@ -66,9 +67,10 @@ namespace PartyXBLCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.SetCustomContext<Interop.PARTY_XBL_CHAT_USER_HANDLE>(
+            return InteropMarshalHelpers.SetCustomContext<Interop.PARTY_XBL_CHAT_USER_HANDLE, UInt32>(
                 PartyXblInterop.PartyXblChatUserGetCustomContext,
                 PartyXblInterop.PartyXblChatUserSetCustomContext,
+                PartyError.IsSuccess,
                 handle.InteropHandle,
                 customContext);
         }
@@ -83,8 +85,9 @@ namespace PartyXBLCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetCustomContext<Interop.PARTY_XBL_CHAT_USER_HANDLE>(
+            return InteropMarshalHelpers.GetCustomContext<Interop.PARTY_XBL_CHAT_USER_HANDLE, UInt32>(
                 PartyXblInterop.PartyXblChatUserGetCustomContext,
+                PartyError.IsSuccess,
                 handle.InteropHandle,
                 out customContext);
         }
@@ -154,7 +157,7 @@ namespace PartyXBLCSharpSDK
             UInt32 error,
             out string errorMessage)
         {
-            UTF8StringPtr errorMessagePtr;
+            InteropUTF8StringPtr errorMessagePtr;
             UInt32 err = PartyXblInterop.PartyXblGetErrorMessage(
                 error,
                 out errorMessagePtr);
@@ -191,7 +194,7 @@ namespace PartyXBLCSharpSDK
             Interop.PARTY_XBL_HANDLE interopHandle;
             UInt32 err = PartyXblInterop.PartyXblInitialize(
                 IntPtr.Zero,
-                Converters.StringToNullTerminatedUTF8ByteArray(titleId),
+                InteropConverters.StringToNullTerminatedUTF8ByteArray(titleId),
                 out interopHandle);
             return PARTY_XBL_HANDLE.WrapAndReturnError(err, interopHandle, out handle);
         }
@@ -334,8 +337,8 @@ namespace PartyXBLCSharpSDK
                 handle.InteropHandle,
                 correlationId,
                 Convert.ToByte(succeeded),
-                Converters.StringToNullTerminatedUTF8ByteArray(token),
-                Converters.StringToNullTerminatedUTF8ByteArray(signature));
+                InteropConverters.StringToNullTerminatedUTF8ByteArray(token),
+                InteropConverters.StringToNullTerminatedUTF8ByteArray(signature));
         }
 
         public static UInt32 PartyXblCreateRemoteChatUser(
@@ -383,9 +386,10 @@ namespace PartyXBLCSharpSDK
                 return PartyError.InvalidArg;
             }
 
-            return MarshalHelpers.GetArrayOfObjects<Interop.PARTY_XBL_HANDLE, Interop.PARTY_XBL_CHAT_USER_HANDLE, PARTY_XBL_CHAT_USER_HANDLE>(
+            return InteropMarshalHelpers.GetArrayOfObjects<Interop.PARTY_XBL_HANDLE, Interop.PARTY_XBL_CHAT_USER_HANDLE, PARTY_XBL_CHAT_USER_HANDLE, UInt32>(
                 PartyXblInterop.PartyXblGetChatUsers,
                 s => new PARTY_XBL_CHAT_USER_HANDLE(s),
+                PartyError.IsSuccess,
                 handle.InteropHandle,
                 out chatUsers);
         }

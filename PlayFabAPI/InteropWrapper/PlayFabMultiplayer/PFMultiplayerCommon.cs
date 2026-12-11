@@ -28,6 +28,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System.Collections.Generic;
     using System.Runtime.InteropServices;
     using PlayFab.Interop.Multiplayer;
+    using PlayFab.InteropWrapper.Shared;
 
     public partial class PFMultiplayer
     {
@@ -52,24 +53,36 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 sbyte* errorMessagePtr = Methods.PFMultiplayerGetErrorMessage(hresult);
                 if (errorMessagePtr != null)
                 {
-                    return Converters.PtrToStringUTF8((IntPtr)errorMessagePtr);
+                    return InteropConverters.PtrToStringUTF8((IntPtr)errorMessagePtr);
                 }
 
                 return null;
             }
         }
 
+#if (UNITY_PS5 || UNITY_SWITCH2 || UNITY_OUNCE) && !UNITY_EDITOR
+        private static partial int InitializePlatform();
+#endif
+
         public static int PFMultiplayerInitialize(
             string titleId,
             out PFMultiplayerHandle handle)
         {
+#if (UNITY_PS5 || UNITY_SWITCH2 || UNITY_OUNCE) && !UNITY_EDITOR
+            int platformResult = InitializePlatform();
+            if (platformResult < 0)
+            {
+                handle = null;
+                return platformResult;
+            }
+#endif
             lock (initializeLock)
-            using (var disposableCollection = new DisposableCollection())
+            using (var disposableCollection = new InteropDisposableCollection())
             {
                 unsafe
                 {
                     Interop.Multiplayer.PFMultiplayer* interopUserHandle;
-                    var titlePtr = new UTF8StringPtr(titleId, disposableCollection);
+                    var titlePtr = new InteropUTF8StringPtr(titleId, disposableCollection);
 
                     // Allocate unmanaged memory for the struct
                     IntPtr structPtr = Marshal.AllocHGlobal(sizeof(MultiplayerInitializationConfiguration));

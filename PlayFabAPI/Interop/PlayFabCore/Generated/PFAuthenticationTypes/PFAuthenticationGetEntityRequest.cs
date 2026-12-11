@@ -7,8 +7,5 @@ namespace PlayFab.Interop
 
         [NativeTypeName("uint32_t")]
         public uint customTagsCount;
-
-        [NativeTypeName("const PFEntityKey *")]
-        public PFEntityKey* entity;
     }
 }

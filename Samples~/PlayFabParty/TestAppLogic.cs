@@ -76,6 +76,9 @@ namespace PartyTestApp
                 return false;
             }
 
+#if (UNITY_SWITCH2 || UNITY_OUNCE) && !UNITY_EDITOR
+            PlayFab.Tests.PlayFabTestLocalStorage.Install();
+#endif
             var initResult = PFServices.Initialize();
             if (CheckFailed(initResult, "Failed to initialize services"))
             {

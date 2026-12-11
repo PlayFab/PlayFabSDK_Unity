@@ -1,42 +1,35 @@
 ﻿namespace PlayFab.Multiplayer
 {
     using System;
-    using System.Runtime.InteropServices;
+    using PlayFab.InteropWrapper.Shared;
 
     public class DisposableBuffer : IDisposable
     {
+        private readonly InteropDisposableBuffer buffer;
+
         public DisposableBuffer()
         {
-            // Null buffer.
-            this.IntPtr = IntPtr.Zero;
-            GC.SuppressFinalize(this);
+            this.buffer = new InteropDisposableBuffer();
         }
 
         public DisposableBuffer(int size)
         {
-            this.IntPtr = Marshal.AllocHGlobal(size);
+            this.buffer = new InteropDisposableBuffer(size);
         }
 
-        ~DisposableBuffer()
+        internal DisposableBuffer(InteropDisposableBuffer buffer)
         {
-            this.Dispose(isDisposing: false);
+            this.buffer = buffer;
         }
 
-        public IntPtr IntPtr { get; private set; }
+        public IntPtr IntPtr
+        {
+            get { return this.buffer.IntPtr; }
+        }
 
         public void Dispose()
         {
-            this.Dispose(isDisposing: true);
-            GC.SuppressFinalize(this);
-        }
-
-        private void Dispose(bool isDisposing)
-        {
-            if (this.IntPtr != IntPtr.Zero)
-            {
-                Marshal.FreeHGlobal(this.IntPtr);
-                this.IntPtr = IntPtr.Zero;
-            }
+            this.buffer.Dispose();
         }
     }
 }

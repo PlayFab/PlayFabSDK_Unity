@@ -2841,12 +2841,9 @@ namespace PlayFab.InteropWrapper.Core
         /// <returns>A task which will provide the result code for this API operation and a PFEntityHandle.</returns>
         /// <remarks>
         /// This API is available on Windows, Linux, and macOS.
-        /// This API must be called with X-SecretKey, X-Authentication or X-EntityToken headers. An optional
-        /// EntityKey may be included to attempt to set the resulting EntityToken to a specific entity, however
-        /// the entity must be a relation of the caller, such as the master_player_account of a character. If
-        /// sending X-EntityToken the account will be marked as freshly logged in and will issue a new token.
-        /// If using X-Authentication or X-EntityToken the header must still be valid and cannot be expired or
-        /// revoked.
+        /// This API must be called with X-SecretKey, X-Authentication or X-EntityToken headers. The header must
+        /// still be valid and cannot be expired or revoked.If successful, it will issue a new entity token and
+        /// emit the 'entity_logged_in' PlayStream event.
         ///
         /// When the asynchronous task is complete, call <see cref="PFAuthenticationGetEntityGetResult"/> to
         /// get the result.
@@ -2905,12 +2902,9 @@ namespace PlayFab.InteropWrapper.Core
         /// <returns>A task which will provide the result code for this API operation and a PFEntityHandle.</returns>
         /// <remarks>
         /// This API is available on Windows, Linux, and macOS.
-        /// This API must be called with X-SecretKey, X-Authentication or X-EntityToken headers. An optional
-        /// EntityKey may be included to attempt to set the resulting EntityToken to a specific entity, however
-        /// the entity must be a relation of the caller, such as the master_player_account of a character. If
-        /// sending X-EntityToken the account will be marked as freshly logged in and will issue a new token.
-        /// If using X-Authentication or X-EntityToken the header must still be valid and cannot be expired or
-        /// revoked.
+        /// This API must be called with X-SecretKey, X-Authentication or X-EntityToken headers. The header must
+        /// still be valid and cannot be expired or revoked.If successful, it will issue a new entity token and
+        /// emit the 'entity_logged_in' PlayStream event.
         ///
         /// When the asynchronous task is complete, call <see cref="PFAuthenticationGetEntityWithSecretKeyGetResult"/>
         /// to get the result.

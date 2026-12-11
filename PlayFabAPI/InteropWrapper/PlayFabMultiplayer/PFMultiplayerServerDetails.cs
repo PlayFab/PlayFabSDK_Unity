@@ -27,6 +27,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using PlayFab.InteropWrapper.Shared;
 
     public class PFMultiplayerServerDetails
     {
@@ -41,9 +42,9 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
         internal unsafe PFMultiplayerServerDetails(Interop.Multiplayer.PFMultiplayerServerDetails* interopStruct)
         {
-            this.Region = Converters.PtrToStringUTF8((IntPtr)interopStruct->region);
-            this.Fqdn = Converters.PtrToStringUTF8((IntPtr)interopStruct->fqdn);
-            this.Ipv4Address = Converters.PtrToStringUTF8((IntPtr)interopStruct->ipv4Address);
+            this.Region = InteropConverters.PtrToStringUTF8((IntPtr)interopStruct->region);
+            this.Fqdn = InteropConverters.PtrToStringUTF8((IntPtr)interopStruct->fqdn);
+            this.Ipv4Address = InteropConverters.PtrToStringUTF8((IntPtr)interopStruct->ipv4Address);
             this.Ports = new PFMultiplayerPort[interopStruct->portCount];
             for (int i = 0; i < interopStruct->portCount; i++)
             {
@@ -53,13 +54,13 @@ namespace PlayFab.InteropWrapper.Multiplayer
             this.PortCount = interopStruct->portCount;
         }
 
-        internal unsafe Interop.Multiplayer.PFMultiplayerServerDetails* ToPointer(DisposableCollection disposableCollection)
+        internal unsafe Interop.Multiplayer.PFMultiplayerServerDetails* ToPointer(InteropDisposableCollection disposableCollection)
         {
             Interop.Multiplayer.PFMultiplayerServerDetails serverDetailsPtr = new Interop.Multiplayer.PFMultiplayerServerDetails();
-            UTF8StringPtr fqdnPtr = new UTF8StringPtr(this.Fqdn, disposableCollection);
+            InteropUTF8StringPtr fqdnPtr = new InteropUTF8StringPtr(this.Fqdn, disposableCollection);
             serverDetailsPtr.fqdn = fqdnPtr.Pointer;
 
-            UTF8StringPtr ipv4AddressPtr = new UTF8StringPtr(this.Ipv4Address, disposableCollection);
+            InteropUTF8StringPtr ipv4AddressPtr = new InteropUTF8StringPtr(this.Ipv4Address, disposableCollection);
             serverDetailsPtr.ipv4Address = ipv4AddressPtr.Pointer;
 
             if (this.PortCount > 0)
@@ -82,10 +83,10 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
             serverDetailsPtr.portCount = this.PortCount;
 
-            UTF8StringPtr regionPtr = new UTF8StringPtr(this.Region, disposableCollection);
+            InteropUTF8StringPtr regionPtr = new InteropUTF8StringPtr(this.Region, disposableCollection);
             serverDetailsPtr.region = regionPtr.Pointer;
 
-            return (Interop.Multiplayer.PFMultiplayerServerDetails*)Converters.StructToPtr<Interop.Multiplayer.PFMultiplayerServerDetails>(serverDetailsPtr, disposableCollection);
+            return (Interop.Multiplayer.PFMultiplayerServerDetails*)InteropConverters.StructToPtr<Interop.Multiplayer.PFMultiplayerServerDetails>(serverDetailsPtr, disposableCollection);
         }
 
         public string Fqdn { get; set; }

@@ -29,6 +29,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System.Linq;
     using System.Runtime.InteropServices;
     using PlayFab.Interop.Multiplayer;
+    using PlayFab.InteropWrapper.Shared;
 
     public class PFLobbyServerDataUpdate
     {
@@ -43,8 +44,8 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 ? default
                 : new PFEntityKey(*interopStruct.newServer);
 
-            string[] serverPropertyKeys = Converters.StringPtrToArray(interopStruct.serverPropertyKeys, interopStruct.serverPropertyCount);
-            string[] serverPropertyValues = Converters.StringPtrToArray(interopStruct.serverPropertyValues, interopStruct.serverPropertyCount);
+            string[] serverPropertyKeys = InteropConverters.StringPtrToArray(interopStruct.serverPropertyKeys, interopStruct.serverPropertyCount);
+            string[] serverPropertyValues = InteropConverters.StringPtrToArray(interopStruct.serverPropertyValues, interopStruct.serverPropertyCount);
             if (serverPropertyKeys.Length == serverPropertyValues.Length)
             {
                 this.ServerProperties = Enumerable.Range(0, serverPropertyKeys.Length).ToDictionary(
@@ -61,7 +62,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
         public IDictionary<string, string> ServerProperties { get; set; }
 
-        internal unsafe Interop.Multiplayer.PFLobbyServerDataUpdate* ToPointer(DisposableCollection disposableCollection)
+        internal unsafe Interop.Multiplayer.PFLobbyServerDataUpdate* ToPointer(InteropDisposableCollection disposableCollection)
         {
             Interop.Multiplayer.PFLobbyServerDataUpdate interopPtr = new Interop.Multiplayer.PFLobbyServerDataUpdate();
 
@@ -73,12 +74,12 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 PFEntityKey.ToInterop(this.NewServer, interopPtr.newServer, disposableBuffer);
             }
 
-            SizeT count;
+            InteropSizeT count;
             interopPtr.serverPropertyCount = this.ServerProperties != null ? Convert.ToUInt32(this.ServerProperties.Count) : 0;
-            interopPtr.serverPropertyKeys = interopPtr.serverPropertyCount > 0 ? (sbyte**)Converters.StringArrayToUTF8StringArray(this.ServerProperties.Keys.ToArray(), disposableCollection, out count) : null;
-            interopPtr.serverPropertyValues = interopPtr.serverPropertyCount > 0 ? (sbyte**)Converters.StringArrayToUTF8StringArray(this.ServerProperties.Values.ToArray(), disposableCollection, out count) : null;
+            interopPtr.serverPropertyKeys = interopPtr.serverPropertyCount > 0 ? (sbyte**)InteropConverters.StringArrayToUTF8StringArray(this.ServerProperties.Keys.ToArray(), disposableCollection, out count) : null;
+            interopPtr.serverPropertyValues = interopPtr.serverPropertyCount > 0 ? (sbyte**)InteropConverters.StringArrayToUTF8StringArray(this.ServerProperties.Values.ToArray(), disposableCollection, out count) : null;
 
-            return (Interop.Multiplayer.PFLobbyServerDataUpdate*)Converters.StructToPtr<Interop.Multiplayer.PFLobbyServerDataUpdate>(interopPtr, disposableCollection);
+            return (Interop.Multiplayer.PFLobbyServerDataUpdate*)InteropConverters.StructToPtr<Interop.Multiplayer.PFLobbyServerDataUpdate>(interopPtr, disposableCollection);
         }
     }
 }

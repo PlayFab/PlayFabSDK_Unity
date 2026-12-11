@@ -1,3 +1,4 @@
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN || MICROSOFT_GDK_SUPPORT || UNITY_PS5
 using System;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -592,3 +593,4 @@ public class GameSaveSample : MonoBehaviour
         return false;
     }
 }
+#endif

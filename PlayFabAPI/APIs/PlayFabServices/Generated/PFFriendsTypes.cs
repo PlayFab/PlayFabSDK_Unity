@@ -110,6 +110,12 @@ namespace PlayFab
         public PFFriendsExternalFriendSources? ExternalPlatformFriends;
 
         /// <summary>
+        /// (Optional) If true, include friends from the same namespace even if they have not logged in to the
+        /// current title. Defaults to false.
+        /// </summary>
+        public bool? NamespaceWide;
+
+        /// <summary>
         /// (Optional) If non-null, this determines which properties of the resulting player profiles to return.
         /// For API calls from the client, only the allowed client profile properties for the title may be requested.
         /// These allowed properties are configured in the Game Manager "Client Profile Options" tab in the "Settings"
@@ -139,6 +145,12 @@ namespace PlayFab
             {
                 interop->externalPlatformFriends = (Interop.PFFriendsExternalFriendSources*)buffer.AddBuffer(sizeof(Interop.PFFriendsExternalFriendSources));
                 *interop->externalPlatformFriends = (Interop.PFFriendsExternalFriendSources)self.ExternalPlatformFriends.Value;
+            }
+
+            if (self.NamespaceWide != null)
+            {
+                interop->namespaceWide = (byte*)buffer.AddBuffer(sizeof(byte));
+                *interop->namespaceWide = InteropWrapper.WrapperHelpers.BoolToInterop(self.NamespaceWide.Value);
             }
 
             if (self.ProfileConstraints != null)
@@ -312,7 +324,7 @@ namespace PlayFab
     /// user has to have logged into the Xbox Live recently, and only friends who also play this game will
     /// be included. Xbox Live friends include all users the caller is following, regardless of whether those
     /// users follow the caller back. This differs from FindFriendLobbies, which only considers mutual Xbox
-    /// Live friends (where both users follow each other).
+    /// Live friends.
     /// </summary>
     public struct PFFriendsGetFriendsListResult
     {
@@ -455,6 +467,12 @@ namespace PlayFab
         public PFFriendsExternalFriendSources? ExternalPlatformFriends;
 
         /// <summary>
+        /// (Optional) If true, include friends from the same namespace even if they have not logged in to the
+        /// current title. Defaults to false.
+        /// </summary>
+        public bool? NamespaceWide;
+
+        /// <summary>
         /// PlayFab identifier of the player whose friend list to get.
         /// </summary>
         public string PlayFabId;
@@ -488,6 +506,12 @@ namespace PlayFab
             {
                 interop->externalPlatformFriends = (Interop.PFFriendsExternalFriendSources*)buffer.AddBuffer(sizeof(Interop.PFFriendsExternalFriendSources));
                 *interop->externalPlatformFriends = (Interop.PFFriendsExternalFriendSources)self.ExternalPlatformFriends.Value;
+            }
+
+            if (self.NamespaceWide != null)
+            {
+                interop->namespaceWide = (byte*)buffer.AddBuffer(sizeof(byte));
+                *interop->namespaceWide = InteropWrapper.WrapperHelpers.BoolToInterop(self.NamespaceWide.Value);
             }
 
             InteropWrapper.WrapperHelpers.StringToInterop(self.PlayFabId, &interop->playFabId, buffer);

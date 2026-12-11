@@ -18,7 +18,7 @@ The **PlayFab Unity SDK** is a Unity package (`microsoft.playfab.sdk`) that proj
 | Document | Description |
 |---|---|
 | [Quickstart](Documents~/Quickstart.md) | Make a first PlayFab API call from Unity. |
-| [Installation Guide](Documents~/Installation.md) | Detailed package, dependency, and GDK setup. |
+| [Installation Guide](Documents~/Installation.md) | Package installation, platform integrations, dependencies, and GDK setup. |
 | [Migration Guide](Documents~/MigrationGuide.md) | Move from the legacy callback-based Unity SDK to this SDK. |
 | [API Overview](Documents~/ApiOverview.md) | SDK lifecycle, resource ownership, and service areas. |
 | [Party and Multiplayer Setup](Documents~/PartyAndMultiplayer.md) | Prerequisites and first setup steps for networking, voice, chat, lobby, and matchmaking. |
@@ -29,7 +29,7 @@ The **PlayFab Unity SDK** is a Unity package (`microsoft.playfab.sdk`) that proj
 | Requirement | Notes |
 |---|---|
 | Unity 6 | Package metadata targets Unity 6000.0 or later. |
-| GDK 2604 or later | Required for the current Win64 and Xbox package scope. |
+| GDK 2604 or later | Required for Win64 and Xbox |
 | PlayFab title | Create or select a title in [PlayFab Game Manager](https://developer.playfab.com). |
 | `com.unity.microsoft.gdk.discovery` | Package dependency; installed automatically by Unity Package Manager. |
 | `com.unity.microsoft.gdk` and `com.unity.microsoft.gdk.tools` | Optional Unity packages, currently validated with 1.5.1, required for XUser authentication and Xbox/GDK project configuration. |
@@ -40,12 +40,14 @@ The **PlayFab Unity SDK** is a Unity package (`microsoft.playfab.sdk`) that proj
 |---|---|---|
 | Win64 | Supported | Windows desktop builds use GDK binaries. XUser authentication requires the Unity GDK package. |
 | Xbox | Supported | Requires GDK setup and Xbox configuration. |
+| PlayStation 5 | Supported | Requires PS5 SDK setup and private repository integration (see [PS5 and Nintendo Switch 2 installation](Documents~/Installation.md#ps5-and-nintendo-switch-2)). |
+| Nintendo Switch 2 | Supported | Requires Switch 2 SDK setup and private repository integration (see [PS5 and Nintendo Switch 2 installation](Documents~/Installation.md#ps5-and-nintendo-switch-2)). |
 
 ## What's Included
 
 - **PlayFab Core** - Initialization, service configuration, authentication, entity handles, tracing, and event pipeline APIs.
 - **PlayFab Services** - Account Management, Catalog, CloudScript, Friends, Groups, Inventory, Player Data, Profiles, Statistics, Leaderboards, and related service APIs.
-- **PlayFab Game Save** - Cloud save APIs for Win64 and Xbox using `PFLocalUser`.
+- **PlayFab Game Save** - Cloud save APIs for Win64, Xbox, and PlayStation 5 using `PFLocalUser`.
 - **PlayFab Multiplayer** - Lobby and matchmaking APIs.
 - **PlayFab Party** - Real-time networking, voice, text chat, transcription, and translation APIs.
 
@@ -66,7 +68,9 @@ Install the package through Unity Package Manager:
 2. Select **+ > Install package from git URL...** and paste `https://github.com/PlayFab/PlayFabSDK_Unity.git`.
 3. If you need an offline or custom package, clone the repository, run `packTarball.ps1`, then choose **+ > Install package from tarball...** and select the generated `.tgz`.
 
-See the [Installation Guide](Documents~/Installation.md) for dependency details, GDK setup, verification steps, and upgrade guidance.
+See the [Installation Guide](Documents~/Installation.md) for dependency details, platform-specific setup, verification steps, and upgrade guidance.
+
+> **Upgrading from 3.x:** Version 4.0.0 has breaking changes. See [Upgrading from 3.x](Documents~/Installation.md#upgrading-from-3x).
 
 ## GDK Binaries and XGameRuntime
 

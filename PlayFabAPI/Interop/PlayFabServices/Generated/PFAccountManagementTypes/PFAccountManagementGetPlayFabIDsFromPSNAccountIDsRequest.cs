@@ -10,5 +10,8 @@ namespace PlayFab.Interop
 
         [NativeTypeName("uint32_t")]
         public uint PSNAccountIDsCount;
+
+        [NativeTypeName("const char *")]
+        public sbyte* sandboxId;
     }
 }

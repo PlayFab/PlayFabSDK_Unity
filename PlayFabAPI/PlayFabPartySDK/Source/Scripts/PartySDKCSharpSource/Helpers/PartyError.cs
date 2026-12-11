@@ -10,6 +10,8 @@ namespace PartyCSharpSDK
         // The Party library's error code for an unsupported Party option.
         public const UInt32 UnsupportedPartyOption = 0x10D1;
 
+        internal static readonly Func<UInt32, bool> IsSuccess = SUCCEEDED;
+
         public static bool SUCCEEDED(UInt32 error)
         {
             return error == Success;

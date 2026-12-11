@@ -27,6 +27,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using PlayFab.InteropWrapper.Shared;
 
     public class PFLobbyArrangedJoinConfiguration
     {
@@ -38,7 +39,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
 
         public IDictionary<string, string> MemberProperties { get; set; }
 
-        internal unsafe Interop.Multiplayer.PFLobbyArrangedJoinConfiguration* ToPointer(DisposableCollection disposableCollection)
+        internal unsafe Interop.Multiplayer.PFLobbyArrangedJoinConfiguration* ToPointer(InteropDisposableCollection disposableCollection)
         {
             Interop.Multiplayer.PFLobbyArrangedJoinConfiguration interopPtr = new Interop.Multiplayer.PFLobbyArrangedJoinConfiguration();
 
@@ -46,12 +47,12 @@ namespace PlayFab.InteropWrapper.Multiplayer
             interopPtr.ownerMigrationPolicy = (Interop.Multiplayer.PFLobbyOwnerMigrationPolicy)this.OwnerMigrationPolicy;
             interopPtr.accessPolicy = (Interop.Multiplayer.PFLobbyAccessPolicy)this.AccessPolicy;
 
-            SizeT count;
+            InteropSizeT count;
             interopPtr.memberPropertyCount = this.MemberProperties != null ? Convert.ToUInt32(this.MemberProperties.Count) : 0;
-            interopPtr.memberPropertyKeys = interopPtr.memberPropertyCount > 0 ? (sbyte**)Converters.StringArrayToUTF8StringArray(this.MemberProperties.Keys.ToArray(), disposableCollection, out count) : null;
-            interopPtr.memberPropertyValues = interopPtr.memberPropertyCount > 0 ? (sbyte**)Converters.StringArrayToUTF8StringArray(this.MemberProperties.Values.ToArray(), disposableCollection, out count) : null;
+            interopPtr.memberPropertyKeys = interopPtr.memberPropertyCount > 0 ? (sbyte**)InteropConverters.StringArrayToUTF8StringArray(this.MemberProperties.Keys.ToArray(), disposableCollection, out count) : null;
+            interopPtr.memberPropertyValues = interopPtr.memberPropertyCount > 0 ? (sbyte**)InteropConverters.StringArrayToUTF8StringArray(this.MemberProperties.Values.ToArray(), disposableCollection, out count) : null;
 
-            return (Interop.Multiplayer.PFLobbyArrangedJoinConfiguration*)Converters.StructToPtr<Interop.Multiplayer.PFLobbyArrangedJoinConfiguration>(interopPtr, disposableCollection);
+            return (Interop.Multiplayer.PFLobbyArrangedJoinConfiguration*)InteropConverters.StructToPtr<Interop.Multiplayer.PFLobbyArrangedJoinConfiguration>(interopPtr, disposableCollection);
         }
     }
 }

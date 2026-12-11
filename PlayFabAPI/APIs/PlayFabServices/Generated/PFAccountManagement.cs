@@ -743,10 +743,10 @@ namespace PlayFab
         /// See also ClientLoginWithPSNAsync, ClientUnlinkPSNAccountAsync.
         ///
         /// Call <see cref="XAsyncGetStatus"/> to get the status of the operation. If the service call is unsuccessful,
-        /// the async result will be E_PF_ACCOUNT_ALREADY_LINKED, E_PF_ACCOUNT_LINKED_TO_A_BANNED_PLAYER, E_PF_INVALID_PSN_AUTH_CODE,
-        /// E_PF_INVALID_PSN_AUTH_CODE, E_PF_INVALID_PSN_ISSUER_ID, E_PF_LINKED_ACCOUNT_ALREADY_CLAIMED, E_PF_PSN_INACCESSIBLE
-        /// or any of the global PlayFab Service errors. See doc page "Handling PlayFab Errors" for more details
-        /// on error handling.
+        /// the async result will be E_PF_ACCOUNT_ALREADY_LINKED, E_PF_ACCOUNT_LINKED_TO_A_BANNED_PLAYER, E_PF_INVALID_PARAMS,
+        /// E_PF_INVALID_PSN_AUTH_CODE, E_PF_INVALID_PSN_AUTH_CODE, E_PF_INVALID_PSN_ISSUER_ID, E_PF_LINKED_ACCOUNT_ALREADY_CLAIMED,
+        /// E_PF_PSN_INACCESSIBLE, E_PF_PSN_NEXT_GEN_NOT_CONFIGURED_FOR_TITLE or any of the global PlayFab Service
+        /// errors. See doc page "Handling PlayFab Errors" for more details on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementClientLinkPSNAccountAsync(
             PFAccountManagementClientLinkPSNAccountRequest request
@@ -898,7 +898,7 @@ namespace PlayFab
         /// PlayFab Service errors. See doc page "Handling PlayFab Errors" for more details on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementClientUnlinkAppleAsync(
-            PFAccountManagementUnlinkAppleRequest request
+            PFAccountManagementClientUnlinkAppleRequest request
         )
         {
             return InteropWrapper.Services.PFAccountManagement.PFAccountManagementClientUnlinkAppleAsync(InteropHandle, request);
@@ -1000,7 +1000,7 @@ namespace PlayFab
         /// doc page "Handling PlayFab Errors" for more details on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementClientUnlinkGameCenterAccountAsync(
-            PFAccountManagementUnlinkGameCenterAccountRequest request
+            PFAccountManagementClientUnlinkGameCenterAccountRequest request
         )
         {
             return InteropWrapper.Services.PFAccountManagement.PFAccountManagementClientUnlinkGameCenterAccountAsync(InteropHandle, request);
@@ -1626,9 +1626,9 @@ namespace PlayFab
         /// See also ServerUnlinkBattleNetAccountAsync.
         ///
         /// Call <see cref="XAsyncGetStatus"/> to get the status of the operation. If the service call is unsuccessful,
-        /// the async result will be E_PF_BATTLE_NET_NOT_ENABLED_FOR_TITLE, E_PF_LINKED_IDENTIFIER_ALREADY_CLAIMED
-        /// or any of the global PlayFab Service errors. See doc page "Handling PlayFab Errors" for more details
-        /// on error handling.
+        /// the async result will be E_PF_ACCOUNT_NOT_FOUND, E_PF_BATTLE_NET_NOT_ENABLED_FOR_TITLE, E_PF_INVALID_NAMESPACE_MISMATCH,
+        /// E_PF_LINKED_IDENTIFIER_ALREADY_CLAIMED or any of the global PlayFab Service errors. See doc page "Handling
+        /// PlayFab Errors" for more details on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementServerLinkBattleNetAccountAsync(
             PFAccountManagementServerLinkBattleNetAccountRequest request
@@ -1647,9 +1647,9 @@ namespace PlayFab
         /// See also ServerLinkNintendoServiceAccountSubjectAsync, ServerUnlinkNintendoServiceAccountAsync.
         ///
         /// Call <see cref="XAsyncGetStatus"/> to get the status of the operation. If the service call is unsuccessful,
-        /// the async result will be E_PF_INVALID_IDENTITY_PROVIDER_ID, E_PF_LINKED_IDENTIFIER_ALREADY_CLAIMED,
-        /// E_PF_NINTENDO_SWITCH_NOT_ENABLED_FOR_TITLE or any of the global PlayFab Service errors. See doc page
-        /// "Handling PlayFab Errors" for more details on error handling.
+        /// the async result will be E_PF_ACCOUNT_NOT_FOUND, E_PF_INVALID_IDENTITY_PROVIDER_ID, E_PF_INVALID_NAMESPACE_MISMATCH,
+        /// E_PF_LINKED_IDENTIFIER_ALREADY_CLAIMED, E_PF_NINTENDO_SWITCH_NOT_ENABLED_FOR_TITLE or any of the global
+        /// PlayFab Service errors. See doc page "Handling PlayFab Errors" for more details on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementServerLinkNintendoServiceAccountAsync(
             PFAccountManagementServerLinkNintendoServiceAccountRequest request
@@ -1669,9 +1669,9 @@ namespace PlayFab
         /// See also ServerLinkNintendoServiceAccountAsync, ServerUnlinkNintendoServiceAccountAsync.
         ///
         /// Call <see cref="XAsyncGetStatus"/> to get the status of the operation. If the service call is unsuccessful,
-        /// the async result will be E_PF_INVALID_IDENTITY_PROVIDER_ID, E_PF_LINKED_IDENTIFIER_ALREADY_CLAIMED,
-        /// E_PF_NINTENDO_SWITCH_NOT_ENABLED_FOR_TITLE or any of the global PlayFab Service errors. See doc page
-        /// "Handling PlayFab Errors" for more details on error handling.
+        /// the async result will be E_PF_ACCOUNT_NOT_FOUND, E_PF_INVALID_IDENTITY_PROVIDER_ID, E_PF_INVALID_NAMESPACE_MISMATCH,
+        /// E_PF_LINKED_IDENTIFIER_ALREADY_CLAIMED, E_PF_NINTENDO_SWITCH_NOT_ENABLED_FOR_TITLE or any of the global
+        /// PlayFab Service errors. See doc page "Handling PlayFab Errors" for more details on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementServerLinkNintendoServiceAccountSubjectAsync(
             PFAccountManagementLinkNintendoServiceAccountSubjectRequest request
@@ -1690,8 +1690,9 @@ namespace PlayFab
         /// See also ServerUnlinkNintendoSwitchDeviceIdAsync.
         ///
         /// Call <see cref="XAsyncGetStatus"/> to get the status of the operation. If the service call is unsuccessful,
-        /// the async result will be E_PF_LINKED_ACCOUNT_ALREADY_CLAIMED or any of the global PlayFab Service
-        /// errors. See doc page "Handling PlayFab Errors" for more details on error handling.
+        /// the async result will be E_PF_ACCOUNT_NOT_FOUND, E_PF_INVALID_NAMESPACE_MISMATCH, E_PF_LINKED_ACCOUNT_ALREADY_CLAIMED
+        /// or any of the global PlayFab Service errors. See doc page "Handling PlayFab Errors" for more details
+        /// on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementServerLinkNintendoSwitchDeviceIdAsync(
             PFAccountManagementServerLinkNintendoSwitchDeviceIdRequest request
@@ -1711,8 +1712,9 @@ namespace PlayFab
         /// See also ServerUnlinkPSNAccountAsync.
         ///
         /// Call <see cref="XAsyncGetStatus"/> to get the status of the operation. If the service call is unsuccessful,
-        /// the async result will be E_PF_ACCOUNT_ALREADY_LINKED, E_PF_ACCOUNT_NOT_FOUND, E_PF_INVALID_NAMESPACE_MISMATCH,
-        /// E_PF_INVALID_PSN_AUTH_CODE, E_PF_INVALID_PSN_ISSUER_ID, E_PF_LINKED_ACCOUNT_ALREADY_CLAIMED, E_PF_PSN_INACCESSIBLE,
+        /// the async result will be E_PF_ACCOUNT_ALREADY_LINKED, E_PF_ACCOUNT_NOT_FOUND, E_PF_DOWNSTREAM_SERVICE_UNAVAILABLE,
+        /// E_PF_INVALID_NAMESPACE_MISMATCH, E_PF_INVALID_PARAMS, E_PF_INVALID_PSN_AUTH_CODE, E_PF_INVALID_PSN_ISSUER_ID,
+        /// E_PF_LINKED_ACCOUNT_ALREADY_CLAIMED, E_PF_PSN_INACCESSIBLE, E_PF_PSN_NEXT_GEN_NOT_CONFIGURED_FOR_TITLE,
         /// E_PF_REQUEST_VIEW_CONSTRAINT_PARAMS_NOT_ALLOWED or any of the global PlayFab Service errors. See doc
         /// page "Handling PlayFab Errors" for more details on error handling.
         /// </remarks>
@@ -1752,9 +1754,9 @@ namespace PlayFab
         /// <remarks>
         /// This API is available on Windows, Linux, and macOS.
         /// Call <see cref="XAsyncGetStatus"/> to get the status of the operation. If the service call is unsuccessful,
-        /// the async result will be E_PF_ACCOUNT_NOT_FOUND, E_PF_LINKED_IDENTIFIER_ALREADY_CLAIMED or any of
-        /// the global PlayFab Service errors. See doc page "Handling PlayFab Errors" for more details on error
-        /// handling.
+        /// the async result will be E_PF_ACCOUNT_NOT_FOUND, E_PF_INVALID_NAMESPACE_MISMATCH, E_PF_LINKED_IDENTIFIER_ALREADY_CLAIMED
+        /// or any of the global PlayFab Service errors. See doc page "Handling PlayFab Errors" for more details
+        /// on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementServerLinkServerCustomIdAsync(
             PFAccountManagementLinkServerCustomIdRequest request
@@ -1773,9 +1775,10 @@ namespace PlayFab
         /// See also ServerLoginWithSteamIdAsync, ServerUnlinkSteamIdAsync.
         ///
         /// Call <see cref="XAsyncGetStatus"/> to get the status of the operation. If the service call is unsuccessful,
-        /// the async result will be E_PF_ACCOUNT_ALREADY_LINKED, E_PF_INVALID_STEAM_TICKET, E_PF_LINKED_ACCOUNT_ALREADY_CLAIMED,
-        /// E_PF_STEAM_NOT_ENABLED_FOR_TITLE, E_PF_STEAM_USER_NOT_FOUND or any of the global PlayFab Service errors.
-        /// See doc page "Handling PlayFab Errors" for more details on error handling.
+        /// the async result will be E_PF_ACCOUNT_ALREADY_LINKED, E_PF_ACCOUNT_NOT_FOUND, E_PF_INVALID_NAMESPACE_MISMATCH,
+        /// E_PF_INVALID_STEAM_TICKET, E_PF_LINKED_ACCOUNT_ALREADY_CLAIMED, E_PF_STEAM_NOT_ENABLED_FOR_TITLE,
+        /// E_PF_STEAM_USER_NOT_FOUND or any of the global PlayFab Service errors. See doc page "Handling PlayFab
+        /// Errors" for more details on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementServerLinkSteamIdAsync(
             PFAccountManagementLinkSteamIdRequest request
@@ -1794,9 +1797,9 @@ namespace PlayFab
         /// See also ServerLoginWithXboxAsync, ServerUnlinkXboxAccountAsync.
         ///
         /// Call <see cref="XAsyncGetStatus"/> to get the status of the operation. If the service call is unsuccessful,
-        /// the async result will be E_PF_ACCOUNT_ALREADY_LINKED, E_PF_INVALID_XBOX_LIVE_TOKEN, E_PF_LINKED_ACCOUNT_ALREADY_CLAIMED
-        /// or any of the global PlayFab Service errors. See doc page "Handling PlayFab Errors" for more details
-        /// on error handling.
+        /// the async result will be E_PF_ACCOUNT_ALREADY_LINKED, E_PF_ACCOUNT_NOT_FOUND, E_PF_INVALID_NAMESPACE_MISMATCH,
+        /// E_PF_INVALID_XBOX_LIVE_TOKEN, E_PF_LINKED_ACCOUNT_ALREADY_CLAIMED or any of the global PlayFab Service
+        /// errors. See doc page "Handling PlayFab Errors" for more details on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementServerLinkXboxAccountAsync(
             PFAccountManagementServerLinkXboxAccountRequest request
@@ -1904,9 +1907,9 @@ namespace PlayFab
         /// See also ServerLinkBattleNetAccountAsync.
         ///
         /// Call <see cref="XAsyncGetStatus"/> to get the status of the operation. If the service call is unsuccessful,
-        /// the async result will be E_PF_ACCOUNT_NOT_LINKED, E_PF_BATTLE_NET_NOT_ENABLED_FOR_TITLE or any of
-        /// the global PlayFab Service errors. See doc page "Handling PlayFab Errors" for more details on error
-        /// handling.
+        /// the async result will be E_PF_ACCOUNT_NOT_FOUND, E_PF_ACCOUNT_NOT_LINKED, E_PF_BATTLE_NET_NOT_ENABLED_FOR_TITLE,
+        /// E_PF_INVALID_NAMESPACE_MISMATCH or any of the global PlayFab Service errors. See doc page "Handling
+        /// PlayFab Errors" for more details on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementServerUnlinkBattleNetAccountAsync(
             PFAccountManagementServerUnlinkBattleNetAccountRequest request
@@ -1925,9 +1928,9 @@ namespace PlayFab
         /// See also ServerLinkNintendoServiceAccountAsync, ServerLinkNintendoServiceAccountSubjectAsync.
         ///
         /// Call <see cref="XAsyncGetStatus"/> to get the status of the operation. If the service call is unsuccessful,
-        /// the async result will be E_PF_ACCOUNT_NOT_LINKED, E_PF_NINTENDO_SWITCH_NOT_ENABLED_FOR_TITLE or any
-        /// of the global PlayFab Service errors. See doc page "Handling PlayFab Errors" for more details on error
-        /// handling.
+        /// the async result will be E_PF_ACCOUNT_NOT_FOUND, E_PF_ACCOUNT_NOT_LINKED, E_PF_INVALID_NAMESPACE_MISMATCH,
+        /// E_PF_NINTENDO_SWITCH_NOT_ENABLED_FOR_TITLE or any of the global PlayFab Service errors. See doc page
+        /// "Handling PlayFab Errors" for more details on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementServerUnlinkNintendoServiceAccountAsync(
             PFAccountManagementServerUnlinkNintendoServiceAccountRequest request
@@ -1946,9 +1949,9 @@ namespace PlayFab
         /// See also ServerLinkNintendoSwitchDeviceIdAsync.
         ///
         /// Call <see cref="XAsyncGetStatus"/> to get the status of the operation. If the service call is unsuccessful,
-        /// the async result will be E_PF_ACCOUNT_NOT_LINKED, E_PF_NINTENDO_SWITCH_DEVICE_ID_NOT_LINKED or any
-        /// of the global PlayFab Service errors. See doc page "Handling PlayFab Errors" for more details on error
-        /// handling.
+        /// the async result will be E_PF_ACCOUNT_NOT_FOUND, E_PF_ACCOUNT_NOT_LINKED, E_PF_INVALID_NAMESPACE_MISMATCH,
+        /// E_PF_NINTENDO_SWITCH_DEVICE_ID_NOT_LINKED or any of the global PlayFab Service errors. See doc page
+        /// "Handling PlayFab Errors" for more details on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementServerUnlinkNintendoSwitchDeviceIdAsync(
             PFAccountManagementServerUnlinkNintendoSwitchDeviceIdRequest request
@@ -1967,8 +1970,9 @@ namespace PlayFab
         /// See also ServerLinkPSNAccountAsync.
         ///
         /// Call <see cref="XAsyncGetStatus"/> to get the status of the operation. If the service call is unsuccessful,
-        /// the async result will be E_PF_ACCOUNT_NOT_LINKED or any of the global PlayFab Service errors. See
-        /// doc page "Handling PlayFab Errors" for more details on error handling.
+        /// the async result will be E_PF_ACCOUNT_NOT_FOUND, E_PF_ACCOUNT_NOT_LINKED, E_PF_INVALID_NAMESPACE_MISMATCH
+        /// or any of the global PlayFab Service errors. See doc page "Handling PlayFab Errors" for more details
+        /// on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementServerUnlinkPSNAccountAsync(
             PFAccountManagementServerUnlinkPSNAccountRequest request
@@ -1987,8 +1991,9 @@ namespace PlayFab
         /// See also ServerLinkServerCustomIdAsync, ServerLoginWithServerCustomIdAsync.
         ///
         /// Call <see cref="XAsyncGetStatus"/> to get the status of the operation. If the service call is unsuccessful,
-        /// the async result will be E_PF_ACCOUNT_NOT_LINKED, E_PF_IDENTIFIER_NOT_LINKED or any of the global
-        /// PlayFab Service errors. See doc page "Handling PlayFab Errors" for more details on error handling.
+        /// the async result will be E_PF_ACCOUNT_NOT_FOUND, E_PF_ACCOUNT_NOT_LINKED, E_PF_IDENTIFIER_NOT_LINKED,
+        /// E_PF_INVALID_NAMESPACE_MISMATCH or any of the global PlayFab Service errors. See doc page "Handling
+        /// PlayFab Errors" for more details on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementServerUnlinkServerCustomIdAsync(
             PFAccountManagementUnlinkServerCustomIdRequest request
@@ -2007,8 +2012,9 @@ namespace PlayFab
         /// See also ServerLinkSteamIdAsync, ServerLoginWithSteamIdAsync.
         ///
         /// Call <see cref="XAsyncGetStatus"/> to get the status of the operation. If the service call is unsuccessful,
-        /// the async result will be E_PF_ACCOUNT_NOT_LINKED or any of the global PlayFab Service errors. See
-        /// doc page "Handling PlayFab Errors" for more details on error handling.
+        /// the async result will be E_PF_ACCOUNT_NOT_FOUND, E_PF_ACCOUNT_NOT_LINKED, E_PF_INVALID_NAMESPACE_MISMATCH
+        /// or any of the global PlayFab Service errors. See doc page "Handling PlayFab Errors" for more details
+        /// on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementServerUnlinkSteamIdAsync(
             PFAccountManagementUnlinkSteamIdRequest request
@@ -2027,8 +2033,9 @@ namespace PlayFab
         /// See also ServerLinkXboxAccountAsync.
         ///
         /// Call <see cref="XAsyncGetStatus"/> to get the status of the operation. If the service call is unsuccessful,
-        /// the async result will be E_PF_ACCOUNT_NOT_LINKED, E_PF_INVALID_XBOX_LIVE_TOKEN or any of the global
-        /// PlayFab Service errors. See doc page "Handling PlayFab Errors" for more details on error handling.
+        /// the async result will be E_PF_ACCOUNT_NOT_FOUND, E_PF_ACCOUNT_NOT_LINKED, E_PF_INVALID_NAMESPACE_MISMATCH,
+        /// E_PF_INVALID_XBOX_LIVE_TOKEN or any of the global PlayFab Service errors. See doc page "Handling PlayFab
+        /// Errors" for more details on error handling.
         /// </remarks>
         public Task<PFResult> AccountManagementServerUnlinkXboxAccountAsync(
             PFAccountManagementServerUnlinkXboxAccountRequest request

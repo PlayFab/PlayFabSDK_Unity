@@ -485,10 +485,11 @@ namespace PlayFab.Tools
             using (stream)
             using (var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false)))
             {
+                // Without DefaultValueInitialized, Unity ignores these settings and enables the plugin for the Editor and Windows.
                 writer.Write("fileFormatVersion: 2\nguid: " + Guid.NewGuid().ToString("N") + "\nPluginImporter:\n  externalObjects: {}\n" +
                     "  serializedVersion: 3\n  iconMap: {}\n  executionOrder: {}\n  defineConstraints: []\n  isPreloaded: 0\n" +
                     "  isOverridable: 0\n  isExplicitlyReferenced: 0\n  validateReferences: 1\n  platformData:\n" +
-                    "    Any:\n      enabled: 0\n      settings: {}\n    Editor:\n      enabled: 0\n      settings: {}\n" +
+                    "    Any:\n      enabled: 0\n      settings: {}\n    Editor:\n      enabled: 0\n      settings:\n        DefaultValueInitialized: true\n" +
                     "    GameCoreScarlett:\n      enabled: 1\n      settings: {}\n    GameCoreXboxOne:\n      enabled: 1\n      settings: {}\n" +
                     "  userData:\n  assetBundleName:\n  assetBundleVariant:\n");
             }

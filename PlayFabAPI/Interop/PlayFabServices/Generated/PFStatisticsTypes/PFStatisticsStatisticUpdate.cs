@@ -2,6 +2,12 @@ namespace PlayFab.Interop
 {
     public unsafe partial struct PFStatisticsStatisticUpdate
     {
+        [NativeTypeName("const PFEntityKey *const *")]
+        public PFEntityKey** aggregationTargetEntityKeys;
+
+        [NativeTypeName("uint32_t")]
+        public uint aggregationTargetEntityKeysCount;
+
         [NativeTypeName("const char *")]
         public sbyte* metadata;
 

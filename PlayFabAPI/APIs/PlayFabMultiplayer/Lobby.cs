@@ -919,5 +919,11 @@ namespace PlayFab.Multiplayer
                 lobbyCache.Remove(handle.InteropHandleIntPtr);
             }
         }
+
+        internal static void ClearLobbyCache()
+        {
+            InteropWrapper.Multiplayer.PFMultiplayer.PFLobbyFreeAllCustomContexts();
+            lobbyCache.Clear();
+        }
     }
 }

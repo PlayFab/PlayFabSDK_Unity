@@ -30,6 +30,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
     using System.Runtime.InteropServices;
     using PlayFab.Interop.Multiplayer;
     using PlayFab.Multiplayer;
+    using PlayFab.InteropWrapper.Shared;
 
     public class PFMultiplayerServer
     {
@@ -40,7 +41,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
             object asyncIdentifier,
             out PFLobbyHandle lobby)
         {
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -87,7 +88,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 return LobbyError.InvalidArg;
             }
 
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -97,7 +98,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                         asyncId = GCHandle.ToIntPtr(GCHandle.Alloc(asyncIdentifier));
                     }
 
-                    UTF8StringPtr lobbyIdPtr = new UTF8StringPtr(lobbyId, dc);
+                    InteropUTF8StringPtr lobbyIdPtr = new InteropUTF8StringPtr(lobbyId, dc);
 
                     PFLobby* lobbyPtr = null;
                     void* asyncContext = asyncId.ToPointer();
@@ -137,7 +138,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 return LobbyError.InvalidArg;
             }
 
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -147,7 +148,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                         asyncId = GCHandle.ToIntPtr(GCHandle.Alloc(asyncIdentifier));
                     }
 
-                    UTF8StringPtr connectionStringPtr = new UTF8StringPtr(connectionString, dc);
+                    InteropUTF8StringPtr connectionStringPtr = new InteropUTF8StringPtr(connectionString, dc);
 
                     PFLobby* lobbyPtr = null;
                     void* asyncContext = asyncId.ToPointer();
@@ -190,7 +191,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 asyncId = GCHandle.ToIntPtr(GCHandle.Alloc(asyncIdentifier));
             }
 
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -235,7 +236,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 asyncId = GCHandle.ToIntPtr(GCHandle.Alloc(asyncIdentifier));
             }
 
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -279,7 +280,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 asyncId = GCHandle.ToIntPtr(GCHandle.Alloc(asyncIdentifier));
             }
 
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -311,7 +312,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
                 asyncId = GCHandle.ToIntPtr(GCHandle.Alloc(asyncIdentifier));
             }
 
-            using (DisposableCollection dc = new DisposableCollection())
+            using (InteropDisposableCollection dc = new InteropDisposableCollection())
             {
                 unsafe
                 {
@@ -340,7 +341,7 @@ namespace PlayFab.InteropWrapper.Multiplayer
             object asyncIdentifier,
             out PFMatchmakingTicketHandle handle)
         {
-            using (var disposableCollection = new DisposableCollection())
+            using (var disposableCollection = new InteropDisposableCollection())
             {
                 unsafe
                 {

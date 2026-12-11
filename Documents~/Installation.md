@@ -1,13 +1,14 @@
 # PlayFab Unity SDK - Installation Guide
 
-This guide covers package installation, required Unity and GDK dependencies, GDK binary selection, and verification for the `microsoft.playfab.sdk` Unity package.
+This guide covers package installation, platform integrations, Unity and GDK dependencies, and verification for the `microsoft.playfab.sdk` Unity package.
 
 ## Requirements
 
 | Requirement | Details |
 |---|---|
-| Unity 6 | Unity 6000.0 or later. The repo currently validates with Unity 6000.4. |
-| GDK 2604 or later | Required for the current Win64 and Xbox package scope. |
+| Unity 6 | Unity 6000.0 or later. |
+| GDK 2604 or later | Required for Win64 and Xbox. |
+| Console platform integration | PlayStation 5 and Switch 2 require access to the corresponding console SDK and PlayFab private repository. |
 | PlayFab developer account | Create or select a title in [PlayFab Game Manager](https://developer.playfab.com). |
 
 ## Installation Methods
@@ -29,12 +30,11 @@ The `.git` suffix is required. If you paste `https://github.com/PlayFab/PlayFabS
 
 Use this method for offline environments or when you need a prebuilt `.tgz`.
 
-1. Clone the repository and initialize submodules:
+1. Clone the repository:
 
    ```powershell
    git clone <repository-url>
    Set-Location <repository-directory>
-   git submodule update --init --recursive
    ```
 
 2. Run the packaging script from the repository root:
@@ -46,6 +46,15 @@ Use this method for offline environments or when you need a prebuilt `.tgz`.
 3. In Unity, open **Window > Package Manager**.
 4. Select **+ > Install package from tarball...**.
 5. Choose the generated `.tgz` file.
+
+## PS5 and Nintendo Switch 2
+
+Install the PlayFab Unity SDK using either method above, then clone the repository below for the desired platform and follow the setup instructions in the repository's README.md file. See [Request access for secured SDKs and samples](https://docs.xbox.com/services/playfab/sdks/request-access-for-sdks-samples) for instructions on how to gain access to those repositories.
+
+| Platform | Repository |
+|---|---|
+| PlayStation 5 | [PlayFab.Unity.PlayStation](https://dev.azure.com/PlayFabPrivate/PS5/_git/PlayFab.Unity.PlayStation) |
+| Nintendo Switch 2 | [PlayFab.Unity.Switch](https://dev.azure.com/PlayFabPrivate/Switch2/_git/PlayFab.Unity.Switch) |
 
 ## Unity Package Dependencies
 
@@ -119,9 +128,24 @@ After installation, confirm:
 - **Git URL installs:** Select the package in Package Manager and update to the desired revision.
 - **Tarball installs:** Pull the latest repository changes, run `packTarball.ps1` again, then install the new `.tgz`.
 
+For PS5 and Nintendo Switch 2, also select a compatible private repository revision and rerun its setup script.
+
+### Upgrading from 3.x
+
+Version 4.0.0 has these breaking changes:
+
+- **`PlayFabMultiplayerManager.SetPlayer` keeps its own copy of the player entity.**
+  - Call `SetPlayer` once. A second call throws `InvalidOperationException`.
+  - The manager disposes only its copy. Dispose your own `PFPlayerEntity` when you no longer need it.
+  - `Suspend()` releases the player. After `Resume()`, call `SetPlayer` again before the next network operation.
+  - Call `Suspend()` before you uninitialize PlayFab services.
+  - If the manager cannot copy the player entity, `SetPlayer` throws `ExternalException` with the HRESULT.
+
 ## Uninstalling
 
 Remove **PlayFab SDK** from Package Manager. Unity may keep `com.unity.microsoft.gdk.discovery`, `com.unity.microsoft.gdk`, or `com.unity.microsoft.gdk.tools` if other packages still depend on them.
+
+If you installed a PS5 or Nintendo Switch 2 integration, run the cleanup script found in the private repository for that platform as well.
 
 ## Installation Troubleshooting
 

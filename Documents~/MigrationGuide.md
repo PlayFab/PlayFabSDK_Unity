@@ -6,7 +6,7 @@ The legacy PlayFab Unity SDK ([PlayFab/UnitySDK](https://github.com/PlayFab/Unit
 
 This guide covers all the major changes between the two SDKs and provides side-by-side code comparisons to help you migrate your project as smoothly as possible.
 
-> **Note:** The new SDK currently targets **Win64** and **Xbox** platforms and requires **GDK 2604+** and **Unity 6 (6000.0+)**. If your project targets mobile or other platforms, review the [Platform Scope](#overview-of-changes) section before beginning migration.
+> **Note:** The new SDK currently targets **Win64**, **Xbox**, **PlayStation 5**, and **Nintendo Switch 2** platforms and requires **Unity 6 (6000.0+)**. Win64 and Xbox require **GDK 2604+**. If your project targets mobile or other platforms, review the [Platform Scope](#overview-of-changes) section before beginning migration.
 
 ---
 
@@ -20,7 +20,7 @@ This guide covers all the major changes between the two SDKs and provides side-b
 | **Installation** | `.unitypackage` / Editor Extensions | Unity Package Manager (git URL or tarball) |
 | **Configuration** | `PlayFabSharedSettings` ScriptableObject | Code-based via `PFCore.CreateServiceConfig()` |
 | **Unity Version** | 5.3+ | Unity 6 (6000.0+) |
-| **Platform Scope** | All Unity platforms | Win64, Xbox (GDK 2604+ required) |
+| **Platform Scope** | All Unity platforms | Win64, Xbox (GDK 2604+ required), PS5 and Nintendo Switch 2 |
 | **Error Handling** | `PlayFabError` in callbacks | `PFResult<T>` with HRESULT codes |
 | **Services** | Separate packages (Party, Multiplayer) | All-in-one (Core, Services, GameSave, Multiplayer, Party) |
 | **Namespace** | `PlayFab`, `PlayFab.ClientModels` | `PlayFab` |
@@ -41,7 +41,7 @@ This guide covers all the major changes between the two SDKs and provides side-b
 
 Install the new SDK via the Unity Package Manager. See the [Installation Guide](Installation.md) for detailed instructions on adding the package by git URL or tarball.
 
-> **Note:** You must have **GDK 2604 or later** installed on your development machine before installing the new SDK.
+> **Note:** Win64 and Xbox require **GDK 2604 or later** installed on your development machine before installing the new SDK. PS5 and Nintendo Switch 2 require [separate platform setup](Installation.md#ps5-and-nintendo-switch-2).
 
 ---
 
@@ -315,7 +315,7 @@ localUser.Dispose();
 
 ### GDK Integration
 
-The new SDK's native binaries are managed through the GDK Discovery system. Use **PlayFab > Change GDK** in the Unity Editor menu to switch between installed GDK versions.
+On Win64 and Xbox, native binaries are managed through the GDK Discovery system. Use **PlayFab > Change GDK** in the Unity Editor menu to switch between installed GDK versions.
 
 ### XUser Authentication
 
@@ -342,11 +342,11 @@ Use the `MICROSOFT_GDK_SUPPORT` scripting define symbol to enable GDK-specific c
 
 Use this checklist to track your migration progress:
 
-- [ ] **1. Install GDK 2604+** — Download and install the latest GDK from Microsoft.
+- [ ] **1. Prepare the target platform** — Install GDK 2604+ for Win64/Xbox, or install the SDK and Unity add-ons for your target platform.
 - [ ] **2. Upgrade to Unity 6** — The new SDK requires Unity 6 (6000.0+).
 - [ ] **3. Remove legacy SDK files** — Delete `Assets/PlayFabSDK/` and `Assets/PlayFabEditorExtensions/` folders and their `.meta` files.
 - [ ] **4. Remove legacy scripting define symbols** — Remove `ENABLE_PLAYFABSERVER_API`, `ENABLE_PLAYFABADMIN_API`, and any other PlayFab-related defines from Player Settings.
-- [ ] **5. Install the new SDK via Package Manager** — Follow the [Installation Guide](Installation.md) to add the `microsoft.playfab.sdk` package.
+- [ ] **5. Install the new SDK via Package Manager** — Follow the [Installation Guide](Installation.md) to add the `microsoft.playfab.sdk` package. For PS5 or Nintendo Switch 2, also run the separate platform setup against your Unity project.
 - [ ] **6. Replace configuration code** — Remove `PlayFabSettings` usage. On Windows/GDK, initialize XGameRuntime first, then initialize with `PFServices.Initialize()` and create a service config with `PFCore.CreateServiceConfig()`.
 - [ ] **7. Convert callbacks to async/await** — Replace all success/failure delegate patterns with `await` and `PFResult<T>` checks.
 - [ ] **8. Replace static API calls with instance methods** — Change `PlayFabClientAPI.Method()` calls to `serviceConfig.ServiceMethodAsync()` or `playerEntity.ServiceMethodAsync()` calls.
@@ -368,7 +368,7 @@ No. Your existing PlayFab titles work with both SDKs. The backend services are t
 
 ### What about mobile platforms?
 
-The new SDK currently supports **Win64** and **Xbox** only. If your project targets iOS, Android, or other mobile platforms, you will need to continue using the legacy SDK for those platforms until mobile support is available in the new SDK. Check the PlayFab documentation for future platform support updates.
+The new SDK currently supports **Win64**, **Xbox**, **PlayStation 5**, and **Nintendo Switch 2**. If your project targets iOS, Android, or other mobile platforms, you will need to continue using the legacy SDK for those platforms until mobile support is available in the new SDK. Check the PlayFab documentation for future platform support updates.
 
 ### Where are the Editor Extensions?
 

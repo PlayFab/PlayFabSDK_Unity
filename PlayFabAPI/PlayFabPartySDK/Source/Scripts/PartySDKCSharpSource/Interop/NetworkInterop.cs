@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.InteropServices;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyCSharpSDK.Interop
 {
@@ -15,7 +16,7 @@ namespace PartyCSharpSDK.Interop
         internal static extern UInt32 PartyNetworkSetSharedProperties(
             PARTY_NETWORK_HANDLE network,
             UInt32 propertyCount,
-            [In] UTF8StringPtr[] keys,
+            [In] InteropUTF8StringPtr[] keys,
             [In] PARTY_DATA_BUFFER[] values);
 
         //PartyNetworkLeaveNetwork(
@@ -140,7 +141,7 @@ namespace PartyCSharpSDK.Interop
         unsafe internal static extern UInt32 PartyNetworkGetSharedPropertyKeys(
             PARTY_NETWORK_HANDLE network,
             out UInt32 propertyCount,
-            out UTF8StringPtr* keys);
+            out InteropUTF8StringPtr* keys);
 
         //PartyNetworkConnectChatControl(
         //    PARTY_NETWORK_HANDLE network,
@@ -243,13 +244,13 @@ namespace PartyCSharpSDK.Interop
         //PartyNetworkGetSharedProperty(
         //    PARTY_NETWORK_HANDLE network,
         //    PartyString key,
-        //    _Outptr_result_maybenull_ const PARTY_DATA_BUFFER** value
+        //    _Out_ PARTY_DATA_BUFFER* value
         //    );
         [DllImport(ThunkDllName, CallingConvention = CallingConvention.StdCall)]
         unsafe internal static extern UInt32 PartyNetworkGetSharedProperty(
             PARTY_NETWORK_HANDLE network,
             Byte[] key,
-            out PARTY_DATA_BUFFER* value);
+            out PARTY_DATA_BUFFER value);
 
         //PartyNetworkKickDevice(
         //    PARTY_NETWORK_HANDLE network,

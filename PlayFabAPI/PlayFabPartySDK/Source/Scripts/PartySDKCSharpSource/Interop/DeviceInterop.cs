@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.InteropServices;
+using PlayFab.InteropWrapper.Shared;
 
 namespace PartyCSharpSDK.Interop
 {
@@ -8,13 +9,13 @@ namespace PartyCSharpSDK.Interop
         //PartyDeviceGetSharedProperty(
         //    PARTY_DEVICE_HANDLE device,
         //    PartyString key,
-        //    _Outptr_result_maybenull_ const PARTY_DATA_BUFFER** value
+        //    _Out_ PARTY_DATA_BUFFER* value
         //    );
         [DllImport(ThunkDllName, CallingConvention = CallingConvention.StdCall)]
         unsafe internal static extern UInt32 PartyDeviceGetSharedProperty(
             PARTY_DEVICE_HANDLE device,
             Byte[] key,
-            out PARTY_DATA_BUFFER* value);
+            out PARTY_DATA_BUFFER value);
 
 
         //PartyDeviceGetChatControls(
@@ -71,7 +72,7 @@ namespace PartyCSharpSDK.Interop
         internal static extern UInt32 PartyDeviceSetSharedProperties(
             PARTY_DEVICE_HANDLE device,
             UInt32 propertyCount,
-            [In] UTF8StringPtr[] keys,
+            [In] InteropUTF8StringPtr[] keys,
             [In] PARTY_DATA_BUFFER[] values);
 
         //PartyDeviceGetSharedPropertyKeys(
@@ -83,7 +84,7 @@ namespace PartyCSharpSDK.Interop
         internal static extern UInt32 PartyDeviceGetSharedPropertyKeys(
             PARTY_DEVICE_HANDLE device,
             out UInt32 propertyCount,
-            out UTF8StringPtr[] keys);
+            out InteropUTF8StringPtr[] keys);
 
         //PartyDeviceGetCustomContext(
         //     PARTY_DEVICE_HANDLE device,

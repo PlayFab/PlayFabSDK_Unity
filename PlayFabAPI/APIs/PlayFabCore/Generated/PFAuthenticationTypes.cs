@@ -153,7 +153,7 @@ namespace PlayFab
         public PFGetPlayerCombinedInfoRequestParams? InfoRequestParameters;
 
         /// <summary>
-        /// (Optional) Player secret that is used to verify API request signatures (Enterprise Only).
+        /// (Optional) Player secret that is used to verify API request signatures.
         /// </summary>
         public string? PlayerSecret;
 
@@ -212,7 +212,7 @@ namespace PlayFab
         public PFGetPlayerCombinedInfoRequestParams? InfoRequestParameters;
 
         /// <summary>
-        /// (Optional) Player secret that is used to verify API request signatures (Enterprise Only).
+        /// (Optional) Player secret that is used to verify API request signatures.
         /// </summary>
         public string? PlayerSecret;
 
@@ -277,7 +277,7 @@ namespace PlayFab
         public PFGetPlayerCombinedInfoRequestParams? InfoRequestParameters;
 
         /// <summary>
-        /// (Optional) Player secret that is used to verify API request signatures (Enterprise Only).
+        /// (Optional) Player secret that is used to verify API request signatures.
         /// </summary>
         public string? PlayerSecret;
 
@@ -354,7 +354,7 @@ namespace PlayFab
         public PFGetPlayerCombinedInfoRequestParams? InfoRequestParameters;
 
         /// <summary>
-        /// (Optional) Player secret that is used to verify API request signatures (Enterprise Only).
+        /// (Optional) Player secret that is used to verify API request signatures.
         /// </summary>
         public string? PlayerSecret;
 
@@ -426,7 +426,7 @@ namespace PlayFab
         public string? PlayerId;
 
         /// <summary>
-        /// (Optional) Player secret that is used to verify API request signatures (Enterprise Only).
+        /// (Optional) Player secret that is used to verify API request signatures.
         /// </summary>
         public string? PlayerSecret;
 
@@ -539,7 +539,7 @@ namespace PlayFab
         public PFGetPlayerCombinedInfoRequestParams? InfoRequestParameters;
 
         /// <summary>
-        /// (Optional) Player secret that is used to verify API request signatures (Enterprise Only).
+        /// (Optional) Player secret that is used to verify API request signatures.
         /// </summary>
         public string? PlayerSecret;
 
@@ -623,7 +623,7 @@ namespace PlayFab
         public PFGetPlayerCombinedInfoRequestParams? InfoRequestParameters;
 
         /// <summary>
-        /// (Optional) Player secret that is used to verify API request signatures (Enterprise Only).
+        /// (Optional) Player secret that is used to verify API request signatures.
         /// </summary>
         public string? PlayerSecret;
 
@@ -688,7 +688,7 @@ namespace PlayFab
         public PFGetPlayerCombinedInfoRequestParams? InfoRequestParameters;
 
         /// <summary>
-        /// (Optional) Player secret that is used to verify API request signatures (Enterprise Only).
+        /// (Optional) Player secret that is used to verify API request signatures.
         /// </summary>
         public string? PlayerSecret;
 
@@ -754,7 +754,7 @@ namespace PlayFab
         public PFGetPlayerCombinedInfoRequestParams? InfoRequestParameters;
 
         /// <summary>
-        /// (Optional) Player secret that is used to verify API request signatures (Enterprise Only).
+        /// (Optional) Player secret that is used to verify API request signatures.
         /// </summary>
         public string? PlayerSecret;
 
@@ -804,6 +804,12 @@ namespace PlayFab
         public string AuthCode;
 
         /// <summary>
+        /// (Optional) Optional PlayStation :tm: Network auth version. Controls which PlayStation :tm: Network
+        /// auth version is used. Accepted values are "v2" and "v3".
+        /// </summary>
+        public string? AuthVersion;
+
+        /// <summary>
         /// Automatically create a PlayFab account if one is not currently linked to this ID.
         /// </summary>
         public bool CreateAccount;
@@ -826,7 +832,7 @@ namespace PlayFab
         public int? IssuerId;
 
         /// <summary>
-        /// (Optional) Player secret that is used to verify API request signatures (Enterprise Only).
+        /// (Optional) Player secret that is used to verify API request signatures.
         /// </summary>
         public string? PlayerSecret;
 
@@ -840,6 +846,11 @@ namespace PlayFab
             *interop = default;
 
             InteropWrapper.WrapperHelpers.StringToInterop(self.AuthCode, &interop->authCode, buffer);
+
+            if (self.AuthVersion != null)
+            {
+                InteropWrapper.WrapperHelpers.StringToInterop(self.AuthVersion, &interop->authVersion, buffer);
+            }
 
             interop->createAccount = InteropWrapper.WrapperHelpers.BoolToInterop(self.CreateAccount);
 
@@ -905,7 +916,7 @@ namespace PlayFab
         public PFGetPlayerCombinedInfoRequestParams? InfoRequestParameters;
 
         /// <summary>
-        /// (Optional) Player secret that is used to verify API request signatures (Enterprise Only).
+        /// (Optional) Player secret that is used to verify API request signatures.
         /// </summary>
         public string? PlayerSecret;
 
@@ -981,7 +992,7 @@ namespace PlayFab
         public PFGetPlayerCombinedInfoRequestParams? InfoRequestParameters;
 
         /// <summary>
-        /// (Optional) Player secret that is used to verify API request signatures (Enterprise Only).
+        /// (Optional) Player secret that is used to verify API request signatures.
         /// </summary>
         public string? PlayerSecret;
 
@@ -1295,6 +1306,12 @@ namespace PlayFab
         public string AuthCode;
 
         /// <summary>
+        /// (Optional) Optional PlayStation :tm: Network auth version. Controls which PlayStation :tm: Network
+        /// auth version is used. Accepted values are "v2" and "v3".
+        /// </summary>
+        public string? AuthVersion;
+
+        /// <summary>
         /// Automatically create a PlayFab account if one is not currently linked to this ID.
         /// </summary>
         public bool CreateAccount;
@@ -1326,6 +1343,11 @@ namespace PlayFab
             *interop = default;
 
             InteropWrapper.WrapperHelpers.StringToInterop(self.AuthCode, &interop->authCode, buffer);
+
+            if (self.AuthVersion != null)
+            {
+                InteropWrapper.WrapperHelpers.StringToInterop(self.AuthVersion, &interop->authVersion, buffer);
+            }
 
             interop->createAccount = InteropWrapper.WrapperHelpers.BoolToInterop(self.CreateAccount);
 
@@ -1374,7 +1396,7 @@ namespace PlayFab
         public PFGetPlayerCombinedInfoRequestParams? InfoRequestParameters;
 
         /// <summary>
-        /// (Optional) Player secret that is used to verify API request signatures (Enterprise Only).
+        /// (Optional) Player secret that is used to verify API request signatures.
         /// </summary>
         public string? PlayerSecret;
 
@@ -1729,11 +1751,8 @@ namespace PlayFab
 
     /// <summary>
     /// PFAuthenticationGetEntityRequest data model. This API must be called with X-SecretKey, X-Authentication
-    /// or X-EntityToken headers. An optional EntityKey may be included to attempt to set the resulting EntityToken
-    /// to a specific entity, however the entity must be a relation of the caller, such as the master_player_account
-    /// of a character. If sending X-EntityToken the account will be marked as freshly logged in and will
-    /// issue a new token. If using X-Authentication or X-EntityToken the header must still be valid and cannot
-    /// be expired or revoked.
+    /// or X-EntityToken headers. The header must still be valid and cannot be expired or revoked.If successful,
+    /// it will issue a new entity token and emit the "entity_logged_in" PlayStream event.
     /// </summary>
     public struct PFAuthenticationGetEntityRequest
     {
@@ -1743,11 +1762,6 @@ namespace PlayFab
         /// </summary>
         public Dictionary<string, string>? CustomTags;
 
-        /// <summary>
-        /// (Optional) The optional entity to perform this action on. Defaults to the currently logged in entity.
-        /// </summary>
-        public PFEntityKey? Entity;
-
         internal unsafe static void ToInterop(PFAuthenticationGetEntityRequest self, Interop.PFAuthenticationGetEntityRequest* interop, InteropWrapper.DisposableBuffer buffer)
         {
             *interop = default;
@@ -1756,12 +1770,6 @@ namespace PlayFab
             {
                 InteropWrapper.WrapperHelpers.DictionaryToStringInterop(self.CustomTags, &interop->customTags, buffer);
                 interop->customTagsCount = (uint)self.CustomTags.Count;
-            }
-
-            if (self.Entity != null)
-            {
-                interop->entity = (Interop.PFEntityKey*)buffer.AddBuffer(sizeof(Interop.PFEntityKey));
-                PFEntityKey.ToInterop(self.Entity.Value, interop->entity, buffer);
             }
 
         }

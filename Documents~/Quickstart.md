@@ -2,7 +2,7 @@
 
 This quickstart creates a small `MonoBehaviour` that initializes PlayFab, creates a service configuration, signs in with Custom ID, and disposes native handles correctly.
 
-Before starting, install the package and verify GDK setup with the [Installation Guide](Installation.md). You also need a PlayFab Title ID from [Game Manager](https://developer.playfab.com).
+Before starting, install the package and complete the setup for your target platform in the [Installation Guide](Installation.md). You also need a PlayFab Title ID from [Game Manager](https://developer.playfab.com).
 
 ## Create the Script
 

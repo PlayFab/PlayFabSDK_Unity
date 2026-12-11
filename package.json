@@ -1,7 +1,7 @@
 {
   "name": "microsoft.playfab.sdk",
   "displayName": "PlayFab SDK",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "author": "Microsoft",
   "unity": "6000.0",
   "description": "PlayFab SDK is a package that contains projections for native PlayFab APIs.",
@@ -12,7 +12,8 @@
   ],
   "category": "Networking",
   "dependencies": {
-    "com.unity.microsoft.gdk.discovery": "1.1.0"
+    "com.unity.microsoft.gdk.discovery": "1.3.0",
+    "com.unity.modules.jsonserialize": "1.0.0"
   },
   "license": "See LICENSE.txt",
   "documentationUrl": "https://github.com/PlayFab/PlayFabSDK_Unity/blob/main/README.md",
